@@ -1,3 +1,8 @@
+## 2026-12-01 - All six audiobook product records verified UNDER_REVIEW
+
+All products dashboard confirms 6 total, 6 not yet showing; US free listings only. Google approval pending; no duplicate upload needed. See docs/handoffs/2026-12-01-shopping-six-products-under-review.md.
+
+---
 ## 2026-12-01 - Six-product manual US free-listing feed accepted; Google catalog/review pending
 
 Six added per source import, no file issues. Active product table not populated yet; no paid activity. See docs/handoffs/2026-12-01-shopping-six-product-import.md.
