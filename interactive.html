@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#070303">
+<title>JayTree Interactive | Hidden Access</title>
+<meta name="description" content="A hidden look inside JayTree Interactive — new mystery games, experiments, and worlds in development.">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHE2JVV5P6"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-PHE2JVV5P6');</script>
+<script>try{if(sessionStorage.getItem('jt-secret-enter')==='1'){document.documentElement.classList.add('secret-arrival')}}catch(_){}</script>
+<style>
+:root{--black:#040202;--panel:#0b0707;--red:#b31918;--red2:#65100f;--red3:#d7473f;--bone:#e7ddd0;--muted:#9b8f88;--line:rgba(189,36,31,.3);--max:1180px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--black);color:var(--bone);font-family:Georgia,"Times New Roman",serif;line-height:1.6;overflow-x:hidden}a{color:inherit}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:linear-gradient(rgba(3,2,2,.72),rgba(3,2,2,.91)),url("images/interactive/JayTree_Interactive_Mystery_Background.webp") center/cover no-repeat}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 50% 8%,rgba(179,25,24,.17),transparent 28%),linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.34));box-shadow:inset 0 0 180px rgba(0,0,0,.72)}
+.wrap{max-width:var(--max);margin:auto;padding:0 24px}.eyebrow{font-family:Arial,sans-serif;color:var(--red3);letter-spacing:.28em;text-transform:uppercase;font-size:.68rem}.micro{font-family:Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(4,2,2,.83);backdrop-filter:blur(14px);border-bottom:1px solid rgba(179,25,24,.22)}.topbar .wrap{height:62px;display:flex;align-items:center;justify-content:space-between}.topbar a{text-decoration:none}.back{font-family:Arial,sans-serif;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#8f8580;text-decoration:none}.back:hover{color:var(--red3)}.access{font-family:Consolas,monospace;font-size:.65rem;letter-spacing:.16em;color:#8c201d}
+.hero{position:relative;padding:104px 0 72px;min-height:100vh;display:grid;place-items:center}.hero-shell{width:100%}.hero-card{width:min(1120px,calc(100vw - 32px));margin:auto;position:relative;border:1px solid rgba(204,46,39,.34);background:#060303;box-shadow:0 38px 110px rgba(0,0,0,.7);overflow:hidden}.hero-card img{width:100%;display:block}.hero-card:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 24px rgba(0,0,0,.56);background:linear-gradient(180deg,transparent 63%,rgba(3,1,1,.34))}
+.hero-copy{width:min(840px,calc(100vw - 34px));margin:32px auto 0;text-align:center;padding:0 22px}.found{display:inline-flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);background:rgba(74,10,9,.24);font-family:Consolas,monospace;color:#c84b45;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}.found img{width:16px;height:16px;object-fit:contain}.hero-copy h1{font-size:clamp(2.55rem,5.6vw,5rem);font-weight:400;line-height:.98;letter-spacing:.025em;margin:14px 0 18px}.hero-copy>p{max-width:720px;margin:0 auto;color:#aaa09a;font-size:1.05rem}
+.archive-fragment{position:relative;max-width:760px;margin:30px auto 0;padding:20px 22px;text-align:left;border:1px solid rgba(179,25,24,.22);background:linear-gradient(145deg,rgba(12,6,6,.83),rgba(5,3,3,.78));box-shadow:0 18px 46px rgba(0,0,0,.34)}.archive-fragment:before{content:"01";position:absolute;right:14px;top:10px;color:rgba(179,25,24,.22);font:700 2.1rem Consolas,monospace}.archive-fragment strong{display:block;margin-bottom:6px;color:#d7cbc0;font-weight:400;letter-spacing:.09em}.archive-fragment p{margin:0;color:#958a84;font-size:.93rem}
+</style>
+<style>
+section{padding:90px 0}.section-head{display:grid;grid-template-columns:1fr .9fr;gap:50px;align-items:end;margin-bottom:34px}.section-head h2{font-size:clamp(2.3rem,4.9vw,4.2rem);font-weight:400;line-height:1.01;margin:8px 0}.section-head p{margin:0;color:var(--muted)}
+.trace{max-width:var(--max);margin:0 auto;padding:0 24px}.trace-line{display:flex;align-items:center;gap:14px;color:#594f4b;font:600 .62rem Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}.trace-line:before,.trace-line:after{content:"";height:1px;background:linear-gradient(90deg,transparent,rgba(179,25,24,.28));flex:1}.trace-line:after{background:linear-gradient(90deg,rgba(179,25,24,.28),transparent)}.trace-line span{color:#86211e}
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.project{position:relative;min-height:540px;border:1px solid var(--line);background:#090505;overflow:hidden;display:flex;align-items:flex-end;box-shadow:0 24px 64px rgba(0,0,0,.38)}.project img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.31;filter:saturate(.72) contrast(1.12);transition:.5s}.project:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(5,3,3,.34) 42%,#050303 94%)}.project:hover img{transform:scale(1.025);opacity:.39}.project-copy{position:relative;z-index:2;padding:34px}.status{display:inline-block;margin-bottom:14px;padding:5px 9px;border:1px solid rgba(216,71,62,.38);font-family:Arial,sans-serif;color:var(--red3);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase}.project h3{font-size:clamp(2.1rem,4vw,3.15rem);font-weight:400;line-height:1.02;margin:0 0 14px}.project p{color:#a09791;margin:0}.project-meta{margin-top:22px;padding-top:16px;border-top:1px solid rgba(179,25,24,.25);font-family:Consolas,monospace;color:#756b66;font-size:.7rem;letter-spacing:.05em}
+.signals{border-top:1px solid rgba(179,25,24,.18);border-bottom:1px solid rgba(179,25,24,.18);background:linear-gradient(180deg,rgba(9,4,4,.82),rgba(5,3,3,.88))}.signal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(179,25,24,.16);border:1px solid rgba(179,25,24,.18)}.signal{background:rgba(7,4,4,.93);padding:24px}.signal b{display:block;color:#d8cdc1;font-size:.95rem;font-weight:400;margin-bottom:7px}.signal span{display:block;font-family:Consolas,monospace;color:#746b66;font-size:.68rem;letter-spacing:.05em}.signal .live{color:#a62a25;margin-bottom:2px}
+.transmission{max-width:850px;margin:auto;text-align:center}.transmission h2{font-size:clamp(2.35rem,5vw,4.45rem);font-weight:400;line-height:1.01;margin:10px 0 18px}.transmission p{color:#958b85;max-width:690px;margin:0 auto 14px}.glyph{display:inline-grid;place-items:center;width:68px;height:68px;margin:20px}.glyph img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(179,25,24,.48))}
+.secret-note{margin:28px auto 0;max-width:610px;color:#665a56!important;font:italic .86rem Georgia,serif!important}.secret-note span{color:#8e2925}.footer-mark{letter-spacing:.24em;color:#8a221f}.footer-note{font-family:Consolas,monospace;font-size:.62rem;letter-spacing:.12em;margin-top:8px}.footer-return{display:inline-block;margin-top:16px;text-decoration:none;color:#716762;font-size:.72rem}.footer-return:hover{color:var(--red3)}footer{position:relative;padding:42px 24px 55px;text-align:center;border-top:1px solid rgba(179,25,24,.18);background:rgba(3,2,2,.78);color:#514a47}
+.arrival-dissolve{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 48%,rgba(144,20,18,.28),rgba(5,2,2,.95) 56%,#020101 100%);backdrop-filter:blur(12px);transition:opacity .95s ease,backdrop-filter .95s ease}.arrival-dissolve:before{content:"";position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%) scale(.8);background:url("images/interactive/JayTree_Interactive_Hidden_Glyph.webp") center/contain no-repeat;filter:drop-shadow(0 0 28px rgba(179,25,24,.95))}.secret-arrival .arrival-dissolve{opacity:1}.secret-arrival.secret-arrival-reveal .arrival-dissolve{opacity:0;backdrop-filter:blur(0)}.secret-arrival .hero-card,.secret-arrival .hero-copy{filter:blur(8px);transform:scale(.985);opacity:.5;transition:filter .95s ease,transform .95s ease,opacity .95s ease}.secret-arrival.secret-arrival-reveal .hero-card,.secret-arrival.secret-arrival-reveal .hero-copy{filter:blur(0);transform:scale(1);opacity:1}
+</style>
+<style>
+@media(max-width:850px){.section-head,.projects{grid-template-columns:1fr}.section-head{gap:16px}.project{min-height:470px}.signal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){html,body{width:100%;max-width:100%;overflow-x:hidden}.hero-shell{width:100%;max-width:100%;min-width:0;overflow:hidden}.hero-card{width:calc(100% - 32px);max-width:calc(100% - 32px)}.hero-copy{width:calc(100% - 32px);max-width:calc(100% - 32px);min-width:0}.hero-copy h1{max-width:100%;overflow-wrap:break-word}.archive-fragment{width:100%;max-width:100%;overflow:hidden}.trace-line{white-space:normal;text-align:center;line-height:1.5;justify-content:center;gap:6px}.trace-line:before,.trace-line:after{display:none}.trace-line span{white-space:nowrap}.archive-fragment strong{font-size:.78rem;letter-spacing:.06em}section{padding:66px 0}.hero{padding:86px 0 46px;min-height:auto}.hero-copy{margin-top:23px;padding:0 18px}.hero-copy h1{font-size:clamp(2rem,9vw,2.55rem);letter-spacing:.012em}.hero-copy>p{font-size:.94rem;line-height:1.55;max-width:350px}.archive-fragment{padding:17px 18px}.found{font-size:.57rem;letter-spacing:.1em}.project{min-height:430px}.project-copy{padding:24px}.signal-grid{grid-template-columns:1fr}.topbar .wrap{padding-left:16px;padding-right:16px}.access{display:none}.trace{padding:0 16px}.trace-line{font-size:.55rem;letter-spacing:.1em}.glyph{width:58px;height:58px}.glyph img{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.arrival-dissolve,.secret-arrival .hero-card,.secret-arrival .hero-copy,.project img{transition:none!important}}
+.secret-signal,.secret-signal img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important;touch-action:none!important}
+</style>
+<link rel="stylesheet" href="/interactive-fragments.css">
+<!-- JAYTREE_PWA_HEAD_START -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=publisher-logo-3">
+<meta name="theme-color" content="#080d12">
+<meta name="application-name" content="JayTree Books">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JayTree Books">
+<link rel="stylesheet" href="/pwa.css">
+<!-- JAYTREE_PWA_HEAD_END -->
+<script src="/tracking.js"></script>
+</head>
+<body>
+<div class="arrival-dissolve" aria-hidden="true"></div>
+<header class="topbar"><div class="wrap"><a class="back" href="index.html" data-secret-return="topbar">&larr; Return to the books</a><span class="access">JT // HIDDEN ACCESS // SIGNAL 01</span></div></header>
+<main>
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-card"><img src="images/interactive/JayTree_Interactive_Hidden_Page_Hero.webp" alt="JayTree Interactive — Games for Deeper Minds"></div>
+    <div class="hero-copy">
+      <div class="found"><img src="images/interactive/JayTree_Interactive_Hidden_Glyph.webp" alt=""><span>Hidden path discovered</span></div>
+      <h1>You found the root beneath the stories.</h1>
+      <p>JayTree Interactive is where the mysteries leave the page behind. What begins as story becomes place, atmosphere, evidence, and world.</p>
+      <div class="archive-fragment"><strong class="micro">Archive fragment // recovered</strong><p>You were not supposed to arrive here by accident. This page tracks early game-world fragments, experiments, atmospheres, and interactive mysteries still taking shape beneath JayTree Books.</p></div>
+    </div>
+  </div>
+</section>
+<div class="trace"><button class="trace-line trace-trigger" type="button" data-open-fragments aria-controls="fragment-vault"><span>TRACE 01</span> The first door was never locked. It was overlooked.</button></div>
+<section id="work">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Projects in the dark</div><h2>What is taking shape below the surface.</h2></div><p>These are not release promises. They are signals from active development — worlds, systems, atmospheres, and investigative ideas becoming playable form.</p></div>
+    <div class="projects">
+      <article class="project"><img src="images/interactive/interactive-blood-moon-emblem.webp" alt="JayTree Interactive tree and controller emblem" loading="lazy"><div class="project-copy"><span class="status">In development</span><h3>The Hollow Bell</h3><p>A narrative mystery game rooted in Millbrook Falls: atmosphere, clues, environmental storytelling, and a world designed to reward looking closer.</p><div class="project-meta">CURRENT PATH // cinematic 2.5D exploration · modular game-ready assets · future 3D expansion in mind</div></div></article>
+      <article class="project"><img src="images/interactive/interactive-controller-emblem.webp" alt="JayTree Interactive controller emblem" loading="lazy"><div class="project-copy"><span class="status">Prototype track</span><h3>Mystery Challenge</h3><p>The case-file idea is being pushed toward interactive play: evidence, contradictions, choices, and the pressure of deciding what matters before the truth is revealed.</p><div class="project-meta">CURRENT PATH // investigation systems · clue presentation · replayable case structure</div></div></article>
+    </div>
+  </div>
+</section>
+<section class="concept-vault" id="concept-art">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="eyebrow">Recovered development fragments</div><h2>The Hollow Bell: a world taking shape.</h2></div>
+      <p><strong>Concept art and presentation targets</strong> for the current cinematic 2D/2.5D game — built to preserve the same locations, systems, and landmarks when the world expands into full 3D.</p>
+    </div>
+    <span class="vault-disclaimer">Concept art // development target // not final gameplay footage</span>
+    <details class="fragment-vault" id="fragment-vault" data-fragment-vault>
+      <summary><span>Open recovered fragments</span><small>4 files // Hollow Bell // unlisted development archive</small></summary>
+      <div class="fragment-intro"><strong>Recovered sequence:</strong> The images below are arranged in intended playable order, not file-number order. They define atmosphere, traversal, Echo Resonance, world scale, and the Bell Ruin investigation while keeping future 3D expansion in view.</div>
+      <div class="fragment-grid">
+        <article class="fragment-card">
+          <figure><img src="images/interactive/HB_PT04_Normal_Traversal_Approach.webp" alt="The Hollow Bell concept art showing Claire approaching Millbrook through a snowy forest trail" loading="lazy" decoding="async"></figure>
+          <div class="fragment-body"><div class="fragment-label"><span>Recovered fragment // PT-04</span><span>Normal traversal</span></div><h3>Millbrook Approach</h3><p>The trail is never as direct as it first appears. Quiet traversal establishes Claire, the winter wilderness, natural obstacles, and Millbrook as a real destination beyond the playable lane.</p><div class="fragment-system">2.5D now // 3D later: route junction, climb/cross interaction, optional exploration path</div></div>
+        </article>
+        <article class="fragment-card echo">
+          <figure><img src="images/interactive/HB_PT01_Echo_Route_Reveal.webp" alt="The Hollow Bell concept art showing Echo Resonance illuminating a hidden route through the snowy forest" loading="lazy" decoding="async"></figure>
+          <div class="fragment-body"><div class="fragment-label"><span>System trace // PT-01</span><span>Echo Resonance</span></div><h3>Echo Path</h3><p>Some things leave a path. Some things leave a memory. Echo reveals what the world has not finished saying — hidden routes, symbols, remnants, and evidence made briefly legible.</p><div class="fragment-system">2.5D now // 3D later: world-space resonance trails, clues, memory silhouettes</div></div>
+        </article>
+        <article class="fragment-card">
+          <figure><img src="images/interactive/HB_PT02_Millbrook_River_Overlook.webp" alt="The Hollow Bell concept art showing Millbrook across a snowy river valley with bridge and waterfalls" loading="lazy" decoding="async"></figure>
+          <div class="fragment-body"><div class="fragment-label"><span>Recovered fragment // PT-02</span><span>World scale</span></div><h3>Millbrook Overlook</h3><p>The town is visible long before it is understood. Distance promises answers; arrival complicates them. The overlook establishes the bridge, river, waterfalls, church, cliffs, and valley as connected geography.</p><div class="fragment-system">2.5D now // 3D later: explorable overlook, streamed vista junction, route orientation hub</div></div>
+        </article>
+        <article class="fragment-card">
+          <figure><img src="images/interactive/HB_PT03_Bell_Ruin_Investigation.webp" alt="The Hollow Bell concept art showing Claire investigating a large bell inside a snow-covered gothic ruin" loading="lazy" decoding="async"></figure>
+          <div class="fragment-body"><div class="fragment-label"><span>Recovered fragment // PT-03</span><span>Investigation landmark</span></div><h3>The Bell Ruin</h3><p>A place of silence, ritual, and unanswered history. The bell does not simply wait to be found. It waits to matter — turning traversal into an authored investigation and story-state change.</p><div class="fragment-system">2.5D now // 3D later: explorable ruin hub, evidence space, graveyard/crypt expansion</div></div>
+        </article>
+      </div>
+      <div class="progression-map">
+        <span class="micro">VS01 intended playable order</span>
+        <div class="progression-rail">
+          <div class="progression-node"><b>PT-04</b><small>Normal traversal</small></div><div class="progression-arrow">→</div>
+          <div class="progression-node"><b>PT-01</b><small>Echo reveal</small></div><div class="progression-arrow">→</div>
+          <div class="progression-node"><b>PT-02</b><small>Millbrook vista</small></div><div class="progression-arrow">→</div>
+          <div class="progression-node"><b>PT-03</b><small>Bell investigation</small></div>
+        </div>
+      </div>
+      <div class="fragment-footnote"><strong>Transmission note:</strong> these are concept-art targets for a current 2D/2.5D game world designed so its landmarks, systems, and modular Unreal assets can later support a free-roaming 3D version.</div>
+    </details>
+  </div>
+</section>
+<div class="trace"><div class="trace-line"><span>TRACE 02</span> Some records only answer when their state is <strong>SHIFTED</strong>.</div></div>
+<section class="signals" id="signals">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Build signals</div><h2>Fragments from development.</h2></div><p>Nothing here is a roadmap with dates. Think of it as a signal leaking out of the workshop.</p></div>
+    <div class="signal-grid">
+      <div class="signal"><b>World & atmosphere</b><span class="live">ACTIVE</span><span>dark forests · snow · water · abandoned spaces</span></div>
+      <div class="signal"><b>Player movement</b><span class="live">ACTIVE</span><span>side-scrolling exploration · readable silhouettes</span></div>
+      <div class="signal"><b>Mystery systems</b><span class="live">PROTOTYPING</span><span>evidence · clues · environmental questions</span></div>
+      <div class="signal"><b>Future architecture</b><span class="live">IN PROGRESS</span><span>reusable assets · 3D-ready systems · modular worlds</span></div>
+    </div>
+  </div>
+</section>
+<div class="trace"><div class="trace-line"><span>TRACE 03</span> Some evidence is meant to be found before it is explained.</div></div>
+<section>
+  <div class="wrap transmission">
+    <div class="eyebrow">Transmission incomplete</div>
+    <button class="glyph secret-signal" type="button" data-second-secret aria-label="A hidden signal mark" title="The mark ignores an ordinary click."><img src="images/interactive/JayTree_Interactive_Hidden_Glyph.webp" alt="" draggable="false"></button>
+    <h2>The deeper you go, the less the story behaves like a book.</h2>
+    <p>This page will change as the games become real enough to show.</p>
+    <p>New fragments may appear here before they appear anywhere else.</p>
+    <p class="secret-note">The mark appears where <span>roots, records, and choices</span> meet. An ordinary click changes nothing. Hold the change before you choose.</p>
+    <a class="back" href="index.html" data-secret-return="close_path">Close the hidden path →</a>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="footer-mark">JAYTREE INTERACTIVE</div>
+  <div class="footer-note">GAMES FOR DEEPER MINDS // ACCESS FOUND, NOT ADVERTISED</div>
+  <a class="footer-return" href="index.html" data-secret-return="footer">jaytreebooks.com</a>
+  <div>© <span id="year"></span> JayTree Interactive</div>
+</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+(function(){
+  var mark=document.querySelector('[data-second-secret]'),timer=0,opened=false,secretAudioCtx=null;
+  if(!mark)return;
+  function prepareSecretAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!secretAudioCtx)secretAudioCtx=new AC();if(secretAudioCtx.state==='suspended')secretAudioCtx.resume();return secretAudioCtx}catch(_){return null}}
+  function playEchoUnlock(){try{var ctx=prepareSecretAudio();if(!ctx)return;var now=ctx.currentTime+.01,master=ctx.createGain(),delay=ctx.createDelay(1),wet=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.3,now+.025);master.gain.exponentialRampToValueAtTime(.0001,now+1.05);master.connect(ctx.destination);delay.delayTime.setValueAtTime(.16,now);wet.gain.setValueAtTime(.32,now);delay.connect(wet);wet.connect(master);[[329.63,0,.78,.24],[493.88,.06,.86,.22],[659.25,.13,.7,.18],[987.77,.2,.52,.11]].forEach(function(v){var o=ctx.createOscillator(),g=ctx.createGain();o.type=v[1]===0?'sine':'triangle';o.frequency.setValueAtTime(v[0],now+v[1]);o.frequency.exponentialRampToValueAtTime(v[0]*1.035,now+v[1]+v[2]);g.gain.setValueAtTime(.0001,now+v[1]);g.gain.exponentialRampToValueAtTime(v[3],now+v[1]+.012);g.gain.exponentialRampToValueAtTime(.0001,now+v[1]+v[2]);o.connect(g);g.connect(master);g.connect(delay);o.start(now+v[1]);o.stop(now+v[1]+v[2]+.04)});var lo=ctx.createOscillator(),lg=ctx.createGain();lo.type='sine';lo.frequency.setValueAtTime(92,now);lo.frequency.exponentialRampToValueAtTime(70,now+.72);lg.gain.setValueAtTime(.0001,now);lg.gain.exponentialRampToValueAtTime(.24,now+.025);lg.gain.exponentialRampToValueAtTime(.0001,now+.78);lo.connect(lg);lg.connect(master);lo.start(now);lo.stop(now+.82)}catch(_){}}
+  function enter(method){if(opened)return;opened=true;try{sessionStorage.setItem('jt-echo-enter','1')}catch(_){};if(typeof window.gtag==='function')gtag('event','easter_egg_2_activate',{secret_id:'hollow_bell_echo_archive',method:method,transport_type:'beacon'});playEchoUnlock();mark.classList.add('is-unlocking');setTimeout(function(){location.href='echo-archive.html'},1100)}
+  mark.addEventListener('click',function(e){if(e.shiftKey){e.preventDefault();prepareSecretAudio();enter('shift_click')}else{mark.classList.remove('is-denied');void mark.offsetWidth;mark.classList.add('is-denied')}});
+  mark.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.shiftKey){e.preventDefault();enter('shift_enter')}});
+  function armLongPress(e){clearTimeout(timer);if(e&&e.cancelable)e.preventDefault();prepareSecretAudio();timer=setTimeout(function(){enter('long_press')},1250)}
+  function cancelLongPress(){clearTimeout(timer)}
+  mark.addEventListener('contextmenu',function(e){e.preventDefault()});
+  mark.addEventListener('dragstart',function(e){e.preventDefault()});
+  if(window.PointerEvent){mark.addEventListener('pointerdown',armLongPress);['pointerup','pointercancel','pointerleave'].forEach(function(n){mark.addEventListener(n,cancelLongPress)})}
+  else{mark.addEventListener('touchstart',armLongPress,{passive:false});['touchend','touchcancel'].forEach(function(n){mark.addEventListener(n,cancelLongPress)})}
+})();
+(function(){
+  var trigger=document.querySelector('[data-open-fragments]'),vault=document.querySelector('[data-fragment-vault]');
+  if(!trigger||!vault)return;
+  function openVault(source){vault.open=true;vault.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(typeof window.gtag==='function')gtag('event','concept_vault_open',{secret_id:'jaytree_interactive',source:source,transport_type:'beacon'});}
+  trigger.addEventListener('click',function(){openVault('trace_01')});
+  vault.addEventListener('toggle',function(){if(vault.open&&typeof window.gtag==='function')gtag('event','concept_vault_toggle',{secret_id:'jaytree_interactive',state:'open',transport_type:'beacon'});});
+})();
+(function(){
+  var root=document.documentElement, arrived=false;
+  try{arrived=sessionStorage.getItem('jt-secret-enter')==='1'}catch(_){}
+  if(arrived&&typeof window.gtag==='function') gtag('event','easter_egg_arrival',{secret_id:'jaytree_interactive',arrival_page:'interactive',transport_type:'beacon'});
+  document.querySelectorAll('[data-secret-return]').forEach(function(a){a.addEventListener('click',function(){if(typeof window.gtag==='function') gtag('event','easter_egg_return',{secret_id:'jaytree_interactive',return_location:a.getAttribute('data-secret-return'),transport_type:'beacon'});});});
+  if(!root.classList.contains('secret-arrival')) return;
+  try{sessionStorage.removeItem('jt-secret-enter')}catch(_){}
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.remove('secret-arrival');return;}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.add('secret-arrival-reveal')})});
+  setTimeout(function(){root.classList.remove('secret-arrival','secret-arrival-reveal')},1150);
+})();
+</script>
+<!-- JAYTREE_PWA_SCRIPT_START -->
+<script src="/pwa.js" defer></script>
+<!-- JAYTREE_PWA_SCRIPT_END -->
+</body>
+</html>
