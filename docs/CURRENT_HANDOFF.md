@@ -1,3 +1,8 @@
+## 2026-12-01 - Payhip refund footer LIVE; guest mobile 6/6; US digital delivery COMPLETE
+
+Actual storefront and mobile checks PASS; headless crawler restricted, five current checkout confirmations and product identifiers pending. No submission or paid activity. See docs/handoffs/2026-12-01-shopping-payhip-refund-mobile-shipping.md.
+
+---
 ## 2026-12-01 - Merchant domain claimed; free listings active; customer contact saved; legacy URLs 6/6 PASS
 
 Feed destination format corrected, Python 64/64 PASS. No product submission. Refund policy decision and remaining acceptance checks pending. See docs/handoffs/2026-12-01-shopping-merchant-settings.md.
