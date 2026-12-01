@@ -1,3 +1,8 @@
+## 2026-12-01 - Merchant domain claimed; free listings active; customer contact saved; legacy URLs 6/6 PASS
+
+Feed destination format corrected, Python 64/64 PASS. No product submission. Refund policy decision and remaining acceptance checks pending. See docs/handoffs/2026-12-01-shopping-merchant-settings.md.
+
+---
 ## 2026-12-01 - Branded storefront LIVE, six product pages verified, feed source recovered
 
 64/64 Python and 78/78 Node passed on feature branch. Merchant claim and listing submission still pending; no paid activity. See docs/handoffs/2026-12-01-shopping-storefront-live.md.

@@ -14,7 +14,7 @@ from preview_shopping_audiobooks import candidates, ROOT
 
 FIELDS = ("id", "title", "description", "link", "image_link", "availability",
           "price", "condition", "google_product_category", "identifier_exists",
-          "gtin", "brand", "mpn", "shipping", "included_destination",
+          "gtin", "brand", "mpn", "shipping",
           "excluded_destination")
 SHOP = "shop.jaytreebooks.com"
 
@@ -72,7 +72,7 @@ def build(catalog, receipt, now=None):
             price=e["price_usd"]+" USD",condition="new",
             google_product_category=e["google_product_category"],
             identifier_exists=exists,gtin=gtin,brand=brand,mpn=mpn,
-            shipping="US:::0 USD",included_destination="Free_listings",
+            shipping="US:::0 USD",
             excluded_destination="Shopping_ads,Display_ads,Local_inventory_ads,Free_local_listings"))
     if len({r["link"] for r in result}) != 6:
         raise ValueError("Duplicate landing pages")

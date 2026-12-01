@@ -29,8 +29,8 @@ class FeedGateTests(unittest.TestCase):
         self.assertEqual(len(rows),6)
         self.assertEqual(len({r["id"] for r in rows}),6)
         for r in rows:
-            self.assertEqual(r["included_destination"],"Free_listings")
-            self.assertIn("Shopping_ads",r["excluded_destination"])
+            self.assertNotIn("included_destination",r)
+            self.assertEqual(set(r["excluded_destination"].split(",")), {"Shopping_ads","Display_ads","Local_inventory_ads","Free_local_listings"})
             self.assertEqual(r["shipping"],"US:::0 USD")
             self.assertEqual(r["gtin"],"")
     def test_tls_block(self):
