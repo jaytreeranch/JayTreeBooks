@@ -57,3 +57,24 @@ class FeedGateTests(unittest.TestCase):
     def test_duplicate_link(self):
         self.r["products"]["second-draft"]["link"]=self.r["products"]["the-hollow-year"]["link"]
         with self.assertRaises(ValueError): build(self.c,self.r,self.now)
+
+    def test_review_mode_keeps_checkout_certification_strict(self):
+        e=self.r["products"]["second-draft"]
+        e["checkout_pass"]=False
+        e["historical_coupon_checkout_pass"]=True
+        e["live_buy_button_verified"]=True
+        e["identifiers"]={"exists":False,"brand":"JayTree Books"}
+        with self.assertRaises(ValueError): build(self.c,self.r,self.now)
+        rows=build(self.c,self.r,self.now,initial_review=True)
+        row=next(x for x in rows if x["id"]=="second-draft-vivian")
+        self.assertEqual(row["identifier_exists"],"no")
+        self.assertEqual(row["brand"],"JayTree Books")
+        self.assertEqual(row["gtin"],"")
+        e["live_buy_button_verified"]=False
+        with self.assertRaises(ValueError): build(self.c,self.r,self.now,initial_review=True)
+
+    def test_review_requires_completed_historical_order(self):
+        e=self.r["products"]["second-draft"]
+        e["checkout_pass"]=False
+        e["live_buy_button_verified"]=True
+        with self.assertRaises(ValueError): build(self.c,self.r,self.now,initial_review=True)

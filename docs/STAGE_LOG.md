@@ -1,3 +1,8 @@
+## 2026-12-01 - Six-product manual US free-listing feed accepted; Google catalog/review pending
+
+Six added per source import, no file issues. Active product table not populated yet; no paid activity. See docs/handoffs/2026-12-01-shopping-six-product-import.md.
+
+---
 ## 2026-12-01 - Payhip refund footer LIVE; guest mobile 6/6; US digital delivery COMPLETE
 
 Actual storefront and mobile checks PASS; headless crawler restricted, five current checkout confirmations and product identifiers pending. No submission or paid activity. See docs/handoffs/2026-12-01-shopping-payhip-refund-mobile-shipping.md.
