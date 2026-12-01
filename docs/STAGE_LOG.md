@@ -1,3 +1,8 @@
+## 2026-12-01 - Approved digital audiobook refund policy release prepared
+
+Policy and storefront links added; tests PASS; live deployment verification pending. See docs/handoffs/2026-12-01-audiobook-refund-release.md.
+
+---
 ## November 15, 2026 — Cinematic storefront published and verified
 
 PR #32 merged as c1f5f0489ca324af094e856bdae5d66587e0bc22 after the release candidate 100b0bfac8e48881c032f6c3e66d1deebdaeb76a passed all 93 source regressions, the campaign checks and the actual Pages build. GitHub Pages deployed production main 603c5499154196da19bf06abd64e1dee585a8e90 ([deployment](https://github.com/jaytreeranch/JayTreeBooks/actions/runs/43711452197)). The custom domain passed 162 Windows Chrome checks across 320, 390, 768 and 1440 pixels before and again after publication. Eight public routes returned 200 with the expected content.

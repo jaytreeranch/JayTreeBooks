@@ -1,3 +1,8 @@
+## 2026-12-01 - Approved digital audiobook refund policy release prepared
+
+Policy and storefront links added; tests PASS; live deployment verification pending. See docs/handoffs/2026-12-01-audiobook-refund-release.md.
+
+---
 ## 2026-11-16 - SEO P0 FINISHED: all three owner-requested Google pages independently indexed
 
 Current first-party Google Search Console read-only URL Inspection on hostname-verified JT-GE78: /mystery-books.html, /books.html and /audiobooks.html all returned verdict PASS, "Submitted and indexed", with correct self canonicals. Private unmodified official API receipt GSC_ALL_THREE_INDEXED_VERIFIED_20261116.json on JayTree LAN. Earlier dated handoffs saying "unknown", "not indexed" or "pending indexing request" are historical, superseded by this actual verification. Targeted contextual linking site release PR #39 is fully published and QC PASS. P0 work for this SEO milestone is COMPLETE; non-branded page-one SERP rankings NOT guaranteed. Free on-demand GSC tracking works; unattended weekly farm-manager collector remains a separate NOT ACTIVE task. Exact results, rollout, rollback and next actions: docs/handoffs/2026-11-16-three-priority-pages-indexed.md. No website/source commerce changes and no paid SEO tools in this checkpoint.
