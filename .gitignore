@@ -1,8 +1,0 @@
-# Node / local ignore
-node_modules/
-.DS_Store
-.env
-
-# Python build artifacts
-__pycache__/
-*.pyc
