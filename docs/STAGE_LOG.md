@@ -1,3 +1,8 @@
+## 2026-12-01 - Branded storefront LIVE, six product pages verified, feed source recovered
+
+64/64 Python and 78/78 Node passed on feature branch. Merchant claim and listing submission still pending; no paid activity. See docs/handoffs/2026-12-01-shopping-storefront-live.md.
+
+---
 ## 2026-11-24 - Merchant Center account verified; shop CNAME LIVE on authoritative DNS
 
 Payhip verification pending propagation; main HTTPS 200. No paid advertising or product submission. See docs/handoffs/2026-11-24-shopping-domain-dns-live.md.
