@@ -90,12 +90,45 @@ def audio_card(book, selected):
     full_title = title + ((" (" + edition + ")") if book["edition"] != "Novel" else "")
     badge = '<span class="sf-cine-edition-badge">' + edition + '</span>' if book["edition"] != "Novel" else ""
     price = "$" + format(float(book["audiobook_price_usd"]), ".2f")
-    return f'''<article class="sf-cine-product{' is-selected' if selected else ''}" data-title="{e((book["title"]+" "+book["edition"]).lower())}" data-book="{slug}" data-featured-art="{e(book.get('audio_hero') or book['cover'])}" data-book-page="{e(book['book_page'])}" data-description="{e(book["description"])}">
+    return f'''<article class="sf-cine-product{' is-selected' if selected else ''}" data-title="{e((book["title"]+" "+book["edition"]).lower())}" id="{slug}" data-book="{slug}" data-featured-art="{e(book.get('audio_hero') or book['cover'])}" data-book-page="{e(book['book_page'])}" data-description="{e(book["description"])}">
 <button type="button" class="sf-cine-cover-link sf-cine-select" data-select-book="{slug}" aria-label="Feature {full_title} and update Buy and Listen buttons" aria-controls="sf-cine-featured-region" aria-pressed="{'true' if selected else 'false'}">
 {cover(book, audio=True)}{badge}<span class="sf-cine-narrated">Narrated by {e(book["narrator"])}</span></button>
 <h3 class="sf-cine-product-title">{full_title}</h3>
+<p class="sf-cine-discovery-description">{e(book["description"])}</p>
+<a class="sf-cine-discovery-link" href="{e(book["book_page"])}">Book details</a>
 <a class="sf-cine-buy sf-cine-card-action" href="{e(book["payhip_url"])}" target="_blank" rel="noopener noreferrer" data-track="audiobook_payhip" data-book="{slug}" data-placement="audio_cinematic_shelf">{CART}<span>Buy Audiobook — {price}</span></a>
 <a class="sf-cine-sample sf-cine-card-action" href="{e(book["sample_page"])}" data-track="audio_preview" data-book="{slug}" data-placement="audio_cinematic_shelf">{PLAY}<span>Listen to Sample</span></a></article>'''
+
+def audiobook_discovery(text, books):
+    """Expose the current sale catalog as machine-readable audiobook editions."""
+    origin = "https://jaytreebooks.com/"
+    page = origin + "audiobooks.html"
+    publisher = {"@id": origin + "#publisher"}
+    nodes = [{"@type": "CollectionPage", "@id": page + "#collection", "url": page,
+              "name": "Psychological mystery audiobooks | JayTree Books",
+              "publisher": publisher, "mainEntity": {"@id": page + "#catalog"}},
+             {"@type": "ItemList", "@id": page + "#catalog", "itemListElement": []}]
+    for position, book in enumerate(books, 1):
+        slug = book["slug"]
+        identifier = page + "#" + slug
+        title = book["title"] + (" (" + book["edition"] + ")" if book["edition"] != "Novel" else "")
+        nodes[1]["itemListElement"].append({"@type": "ListItem", "position": position, "item": {"@id": identifier}})
+        nodes.append({"@type": "Audiobook", "@id": identifier, "name": title,
+                      "url": identifier, "bookEdition": book["edition"],
+                      "bookFormat": "https://schema.org/AudiobookFormat",
+                      "description": book["description"] + " Complete audiobook narrated by Vivian Arlow, a digitally generated JayTree Books voice. MP3 and chaptered M4B downloads.",
+                      "inLanguage": "en", "author": publisher, "publisher": publisher,
+                      "image": origin + (book.get("audio_cover") or book["cover"]).lstrip("/"),
+                      "exampleOfWork": {"@id": origin + book["book_page"].lstrip("/") + "#book"},
+                      "workExample": {"@type": "AudioObject", "name": title + " free audio sample", "url": origin + book["sample_page"].lstrip("/")},
+                      "offers": {"@type": "Offer", "url": book["payhip_url"], "price": str(book["audiobook_price_usd"]),
+                                 "priceCurrency": "USD", "availability": "https://schema.org/InStock"}})
+    block = '<script type="application/ld+json" id="jt-audiobook-catalog">' + json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + '</script>'
+    pattern = r'<script type="application/ld\+json" id="jt-audiobook-catalog">.*?</script>'
+    if re.search(pattern, text, re.S):
+        return re.sub(pattern, lambda _: block, text, count=1, flags=re.S)
+    return text.replace("</head>", block + "\n</head>", 1)
+
 
 def books_card(book):
     slug = e(book["slug"])
@@ -227,6 +260,7 @@ def build(root, catalog):
         rendered = count_copy(render_section(source,marker,parts[name]),name,books)
         if name == "audiobooks.html":
             rendered = sync_featured(rendered, next(b for b in books if b["slug"] == selected))
+            rendered = audiobook_discovery(rendered, audio)
         updates[name] = rendered
     updates["home-v2.html"] = count_copy((root/"home-v2.html").read_text(encoding="utf-8"),"home-v2.html",books)
     return updates
