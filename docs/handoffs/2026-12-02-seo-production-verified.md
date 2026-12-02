@@ -1,0 +1,6 @@
+## 2026-12-02 - Reader discovery release LIVE; account audit blocked
+
+PR #44 merged at 1fb72f6cd5d1b47eb4ba1e075f963fafd0e9ccad. Independent GitHub validation 46902617374 SUCCESS. Actual public production pages 9/9 HTTP 200; updated guide and all six catalog ASIN links present; canonical tags and audiobook links preserved. Rollback base 8473364f6deed711d0d58abc010d711ad3a6477e; selectively revert PR #44 if needed. Prior local gates: 83 Python, 78 Node, 4 Chrome widths PASS. LAN release and edition audit receipt hash verified. Existing free Google collector remains live-tested and weekly task configured. KDP normal browser on GE78 displays a signed-in bookshelf with no titles; correct publishing account must be selected by owner before inspection. No account edits. Goodreads records remain unconfirmed; edition packet prepared from website catalog, not authenticated KDP. Canopy public Hobby limit 100 monthly, account-specific balance unknown; no duplicate requests. Next: owner opens correct KDP bookshelf; inspect Author Central and confirm edition identifiers; check existing Canopy dashboard plan and balance before new six-edition audit.
+
+---
+Private LAN evidence: SEO_RELEASE_20261202/20261202_release_and_edition_audit.json; SHA256 a42cfbc86f939ad7fb4c3d0ff3e1c0a3bfeff85042b624fd01ce99c629108c33.
