@@ -202,3 +202,6 @@
   .sf-audio-cinematic .sf-cine-featured-copy h2 { font-size:clamp(2.55rem,10vw,3.2rem); }
   .sf-audio-cinematic .sf-cine-cover-link { aspect-ratio:360/380; }
 }
+
+.sf-cine-discovery-description { font-size: .875rem; line-height: 1.5; margin: .25rem 0; }
+.sf-cine-discovery-link { font-size: .875rem; text-decoration: underline; color: inherit; margin: 0 0 .5rem; }
