@@ -96,6 +96,7 @@ def audio_card(book, selected):
 <h3 class="sf-cine-product-title">{full_title}</h3>
 <p class="sf-cine-discovery-description">{e(book["description"])}</p>
 <a class="sf-cine-discovery-link" href="{e(book["book_page"])}">Book details</a>
+  <a class="sf-cine-discovery-link" href="audiobooks/{slug}.html">Audiobook details</a>
 <a class="sf-cine-buy sf-cine-card-action" href="{e(book["payhip_url"])}" target="_blank" rel="noopener noreferrer" data-track="audiobook_payhip" data-book="{slug}" data-placement="audio_cinematic_shelf">{CART}<span>Buy Audiobook — {price}</span></a>
 <a class="sf-cine-sample sf-cine-card-action" href="{e(book["sample_page"])}" data-track="audio_preview" data-book="{slug}" data-placement="audio_cinematic_shelf">{PLAY}<span>Listen to Sample</span></a></article>'''
 
@@ -114,7 +115,7 @@ def audiobook_discovery(text, books):
         title = book["title"] + (" (" + book["edition"] + ")" if book["edition"] != "Novel" else "")
         nodes[1]["itemListElement"].append({"@type": "ListItem", "position": position, "item": {"@id": identifier}})
         nodes.append({"@type": "Audiobook", "@id": identifier, "name": title,
-                      "url": identifier, "bookEdition": book["edition"],
+                      "url": origin + "audiobooks/" + slug + ".html", "bookEdition": book["edition"],
                       "bookFormat": "https://schema.org/AudiobookFormat",
                       "description": book["description"] + " Complete audiobook narrated by Vivian Arlow, a digitally generated JayTree Books voice. MP3 and chaptered M4B downloads.",
                       "inLanguage": "en", "author": publisher, "publisher": publisher,

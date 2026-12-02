@@ -95,6 +95,11 @@ SITEMAP_PATHS = [
     ("small-town-mystery-books.html", "small-town-mystery-books.html"),
     ("cold-case-mystery-books.html", "cold-case-mystery-books.html"),
 ]
+# Keep generated standalone audiobook product routes in the maintenance sitemap.
+for book in json.loads((ROOT / "data/storefront-catalog.json").read_text(encoding="utf-8"))["books"]:
+    if book["audiobook_status"] == "available":
+        route = "audiobooks/" + book["slug"] + ".html"
+        SITEMAP_PATHS.append((route, route))
 
 YT_EMPTY_ALT_RE = re.compile(
     r'(<img\s+src="https://i\.ytimg\.com/vi/[^\"]+/hqdefault\.jpg")\s+alt=""',
