@@ -34,7 +34,7 @@
     "description": "A shorter telling of the Millbrook Falls mystery, where an old bell and buried secrets refuse to stay quiet.",
     "cover": "images/the-hollow-bell-novella.png",
     "amazonUrl": "https://www.amazon.com/dp/B0HD2H8586",
-    "kindleUnlimited": false
+    "kindleUnlimited": true
   },
   {
     "slug": "the-absconding",

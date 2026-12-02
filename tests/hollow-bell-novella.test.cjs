@@ -13,7 +13,7 @@ test('novella is the sixth distinct book and has its own Amazon ASIN', () => {
   assert.equal(novella.amazonUrl, 'https://www.amazon.com/dp/B0HD2H8586');
   assert.equal(novel.amazonUrl, undefined); // static data catalog does not store novel purchase links
   assert.equal(novella.format, 'novella');
-  assert.equal(novella.kindleUnlimited, false);
+  assert.equal(novella.kindleUnlimited, true);
 });
 test('homepage renders six crawlable cards and distinct novella purchase link', () => {
   const home = read('index.html');
@@ -21,7 +21,7 @@ test('homepage renders six crawlable cards and distinct novella purchase link', 
   assert.match(home, /data-book-card="the-hollow-bell-novella"/);
   assert.match(home, /https:\/\/www\.amazon\.com\/dp\/B0HD2H8586/);
   assert.match(home, /five JayTree mystery novels and The Hollow Bell novella/i);
-  assert.match(home, /Five novels on Kindle Unlimited\. Plus a novella on Amazon\./);
+  assert.match(home, /Six mystery editions on Kindle Unlimited\./);
   assert.doesNotMatch(home, /Every current JayTree Books title is available/);
 });
 test('novella page links verified formats and the live Vivian $1.99 audiobook', () => {
@@ -42,7 +42,7 @@ test('novella page links verified formats and the live Vivian $1.99 audiobook', 
 test('dynamic catalog presents the released novella Vivian audio preview', () => {
   const config = read('config.js');
   assert.match(config, /"slug": "the-hollow-bell-novella"/);
-  assert.match(config, /"kindleUnlimited": false/);
+  assert.match(config, /"kindleUnlimited": true/);
   assert.match(config, /"audio": "audio\/book-6-sample.html"/);
   const app = read('app.js');
   assert.match(app, /b\.format === "novella"/);
@@ -91,8 +91,8 @@ test('the current audiobook anchors resolve in both editions', () => {
   }
 });
 
-test('automation does not promise the novella participates in Kindle Unlimited', () => {
-  assert.match(read('scripts/apply_site_improvements.py'), /Five novels on Kindle Unlimited\. Plus a novella on Amazon/);
+test('automation reflects verified novella Kindle Unlimited enrollment', () => {
+  assert.match(read('scripts/apply_site_improvements.py'), /Six mystery editions on Kindle Unlimited/);
   assert.match(read('scripts/seo_content_cleanup.py'), /Discover five JayTree mystery novels and The Hollow Bell novella/);
   for (const entry of ['index.html', 'home-v2.html', 'books.html']) {
     assert.doesNotMatch(read(entry), /Every current JayTree Books title is available/);

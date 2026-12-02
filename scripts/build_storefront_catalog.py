@@ -135,7 +135,7 @@ def books_card(book):
     published = book["book_status"] == "published"
     kind = e(book["edition"])
     title = e(book["title"]) + ((' <span class="sf-title-kind">('+kind+')</span>') if book["edition"] != "Novel" else "")
-    label = ("Kindle Unlimited · Novel" if book.get("kindle_unlimited") else "Separate edition") if published else "Coming soon · Not yet for sale"
+    label = (("Kindle Unlimited · Novella" if book["edition"] == "Novella" else "Kindle Unlimited · Novel") if book.get("kindle_unlimited") else "Separate edition") if published else "Coming soon · Not yet for sale"
     edition_badge = ('<span class="sf-book-edition-badge" aria-hidden="true">'+
                      ("Full Novel" if book["edition"] == "Full novel" else "Novella")+
                      '</span>') if book["edition"] in ("Full novel", "Novella") else ""
