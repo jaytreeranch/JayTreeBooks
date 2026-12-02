@@ -61,8 +61,8 @@ test('books catalog is directly accessible without JS and all six Amazon links r
     assert.ok(page.includes(`href="https://www.amazon.com/dp/${asin}"`), slug);
     assert.ok(page.includes(`href="books/${slug}.html"`), slug);
   }
-  assert.match(page, /five full novels/);
-  assert.match(page, /separate Amazon edition/);
+  assert.match(page, /All six Kindle editions/);
+  assert.match(page, /separately published novella/);
 });
 
 test('six samples resolve to existing audio preview HTML routes; novella is separate', () => {

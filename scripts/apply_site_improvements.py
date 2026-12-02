@@ -149,8 +149,8 @@ def patch_index() -> None:
   <div class="wrap ku-home-inner">
     <div>
       <div class="eyebrow">Kindle Unlimited</div>
-      <h2>Five novels on Kindle Unlimited. Plus a novella on Amazon.</h2>
-      <p>The five full-length JayTree Books novels are available with Kindle Unlimited. The Hollow Bell novella is a separate edition on Amazon; check its listing for available formats and eligibility.</p>
+      <h2>Six mystery editions on Kindle Unlimited.</h2>
+      <p>All five full-length novels and The Hollow Bell novella are enrolled in Kindle Unlimited. The novella is a separate edition; check Amazon for current availability.</p>
     </div>
     <div class="ku-home-actions">
       <a class="cta solid" href="#books" data-track="ku_home_choose">Choose Your Mystery</a>
@@ -161,8 +161,8 @@ def patch_index() -> None:
             text = text[: hero.end()] + banner + text[hero.end() :]
 
     # Upgrade preexisting KU banner without implying novella enrollment.
-    text = text.replace("Five mysteries. Read them all with Kindle Unlimited.", "Five novels on Kindle Unlimited. Plus a novella on Amazon.")
-    text = text.replace("Every current JayTree Books title is available to Kindle Unlimited members at no additional cost. Choose a mystery, read Chapter One here, then continue on Kindle.", "The five full-length JayTree Books novels are available with Kindle Unlimited. The Hollow Bell novella is a separate edition on Amazon; check its listing for available formats and eligibility.")
+    text = text.replace("Five mysteries. Read them all with Kindle Unlimited.", "Six mystery editions on Kindle Unlimited.")
+    text = text.replace("Every current JayTree Books title is available to Kindle Unlimited members at no additional cost. Choose a mystery, read Chapter One here, then continue on Kindle.", "All five full-length novels and The Hollow Bell novella are enrolled in Kindle Unlimited. The novella is a separate edition; check Amazon for current availability.")
     text = replace_youtube_iframes(text)
     text = add_legal_footer(text)
     text = text.replace('<button class="menu-toggle" aria-label="Menu">', '<button class="menu-toggle" aria-label="Menu" aria-expanded="false">')
@@ -316,7 +316,7 @@ def verify() -> None:
     app = APP.read_text(encoding="utf-8")
     assert TITLE in index
     assert '<link rel="canonical" href="https://jaytreebooks.com/">' in index
-    assert 'Five novels on Kindle Unlimited. Plus a novella on Amazon.' in index
+    assert 'Six mystery editions on Kindle Unlimited.' in index
     assert index.index('id="kindle-unlimited"') < index.index('id="books"')
     assert 'continue the story on Audible' not in index
     assert '<script src="video-lite.js"></script>' in index

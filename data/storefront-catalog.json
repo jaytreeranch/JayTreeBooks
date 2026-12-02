@@ -78,7 +78,7 @@
       "audiobook_status": "available",
       "narrator": "Vivian",
       "audiobook_price_usd": "1.99",
-      "kindle_unlimited": false,
+      "kindle_unlimited": true,
       "audio_cover": "images/optimized/the-hollow-bell-novella-showcase.webp",
       "audio_hero": "images/optimized/the-hollow-bell-novella-showcase-hero.webp"
     },
