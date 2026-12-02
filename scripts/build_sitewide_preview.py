@@ -121,6 +121,7 @@ def media_card(url,img,label,title,desc):
 def home(catalog):
     books=[x for x in catalog["books"] if x["book_status"]=="published"]
     audio_count=sum(book["audiobook_status"] == "available" for book in books)
+    ku_count=sum(book.get("kindle_unlimited") is True for book in books)
     tiles="".join(f'''<a class="jt-home-book" href="{e(b['book_page'])}">
 <img src="{e(b['cover'])}" alt="{e(b['title'])} {e(b['edition'])} official cover" width="240" height="360" loading="lazy">
 {('<span class="jt-home-edition-badge" aria-hidden="true">'+("Full Novel" if b["edition"]=="Full novel" else "Novella")+'</span>') if b["edition"] in ("Full novel","Novella") else ""}
@@ -141,6 +142,7 @@ f'''<section class="jt-hero" id="top"><div class="jt-wrap jt-hero-grid">
 <strong>Find your next mystery:</strong>
 <a href="psychological-mystery-books.html">Psychological mystery books</a>
 <a href="mystery-books.html">New mystery books &amp; thrillers</a>
+<a href="kindle-unlimited-mystery-books.html">{ku_count} Kindle Unlimited editions</a>
 </nav></div></section>
 <section class="jt-case-feature" id="challenge"><div class="jt-wrap"><span class="jt-overline">Mystery Challenge · Case 001</span><h2>Can you solve the case?</h2><div class="jt-actions"><a class="jt-btn secondary" href="experiences-v2.html">Explore the mysteries</a><a class="jt-text-link" href="https://www.youtube.com/watch?v=643W5-_bLPA">Watch the case →</a></div></div></section>'''+newsletter())
 
