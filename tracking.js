@@ -130,6 +130,29 @@
   wrappedGtag.__jaytreeWrapped = true;
   wrappedGtag.__jaytreeOriginal = rawGtag;
   window.gtag = wrappedGtag;
+  // Normalize one physical outbound click, independent of legacy page event handlers.
+  // Never treat checkout intent as a completed purchase or report monetary revenue.
+  if (["jaytreebooks.com","www.jaytreebooks.com"].includes(window.location.hostname) &&
+      typeof document.addEventListener === "function") {
+    const slugs = new Set(["second-draft","the-hollow-year","the-hollow-bell",
+      "the-hollow-bell-novella","the-absconding","the-correction"]);
+    document.addEventListener("click", event => {
+      const link = event.target?.closest?.('a[data-track="audiobook_payhip"]');
+      if (!link) return;
+      const book = link.dataset.book || document.body?.dataset?.book || "";
+      if (!slugs.has(book)) return;
+      const href = link.getAttribute("href") || "";
+      if (!/^https:\/\/payhip\.com\/b\/[a-zA-Z0-9]+$/.test(href)) return;
+      const path = window.location.pathname;
+      const surface = path.startsWith("/audiobooks/") ? "audiobook_detail" :
+        path.startsWith("/audio/") ? "audio_sample" :
+        path.startsWith("/books/") ? "book_detail" : "catalog";
+      sendDerived("audiobook_checkout_click", "outbound_link_click", {
+        book, placement: surface, checkout_provider: "payhip"
+      });
+    }, true);
+  }
+
 
   if (Object.keys(incoming).length) {
     window.gtag("event", "campaign_landing", {

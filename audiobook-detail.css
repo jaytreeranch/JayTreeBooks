@@ -1,0 +1,4 @@
+﻿.jt-audio-detail{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center}
+.jt-audio-detail-cover{display:block;width:100%;height:auto;max-width:420px;border-radius:12px;object-fit:contain}
+.jt-audio-detail h1{overflow-wrap:anywhere}
+@media(max-width:720px){.jt-audio-detail{grid-template-columns:minmax(0,1fr)}.jt-audio-detail-cover{max-width:280px;margin:auto}}
