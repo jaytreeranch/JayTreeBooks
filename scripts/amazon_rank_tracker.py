@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""JayTree Books five-novel Amazon keyword rank tracker using Canopy GraphQL.
+"""JayTree Books six-edition Amazon keyword rank tracker using Canopy GraphQL.
 
 One Canopy HTTP request is sent per keyword. Each response is scanned once for
-all five JayTree Kindle ASINs, so portfolio tracking does not multiply API
+all six JayTree Kindle ASINs, so portfolio tracking does not multiply API
 usage by book count. The report records the exact search scope and Canopy
 rate-limit headers when available.
 """
@@ -28,6 +28,7 @@ SEARCH_SCOPE = "Amazon US featured search via Canopy (no categoryId filter)"
 
 BOOKS = [
     {"name": "The Hollow Bell — Full Novel", "asin": "B0HD52HGGZ"},
+    {"name": "The Hollow Bell - Novella", "asin": "B0HD2H8586"},
     {"name": "Second Draft", "asin": "B0HFYQ9KGV"},
     {"name": "The Hollow Year", "asin": "B0HFXF8MTP"},
     {"name": "The Absconding", "asin": "B0HDWRVSXQ"},
@@ -37,7 +38,7 @@ BOOK_BY_ASIN = {book["asin"].upper(): book for book in BOOKS}
 
 # 25 portfolio phrases chosen after the September 2026 KDP metadata/A+ refresh.
 # Each phrase costs one Canopy HTTP request, while every response checks all
-# five novels at once. The twice-monthly scheduled run therefore uses at most
+# six editions at once. The twice-monthly scheduled run therefore uses at most
 # 50 requests/month, leaving room inside the 100-request Hobby allowance for
 # manual validation runs.
 DEFAULT_KEYWORDS = [
@@ -68,9 +69,10 @@ DEFAULT_KEYWORDS = [
     "memory manipulation mystery",
 ]
 
-# Strategically relevant phrases per novel. Every ASIN is still checked against
+# Strategically relevant phrases per edition. Every ASIN is still checked against
 # every portfolio phrase so unexpected cross-title rankings are preserved.
 RELEVANT_KEYWORDS = {
+    "B0HD2H8586": {"small town mystery", "supernatural mystery", "atmospheric mystery", "cold case mystery", "small town cold case mystery"},
     "B0HD52HGGZ": {
         "small town mystery", "supernatural mystery", "atmospheric mystery",
         "cold case mystery", "small town cold case mystery", "missing sister mystery",
@@ -372,7 +374,7 @@ def main() -> int:
         else DEFAULT_KEYWORDS
     )
 
-    print(f"JayTree full novels: {len(BOOKS)}")
+    print(f"JayTree editions: {len(BOOKS)}")
     print(f"Marketplace: {COUNTRY}")
     print(f"Search scope: {SEARCH_SCOPE}")
     print(f"Unique keywords: {len(keywords)}")

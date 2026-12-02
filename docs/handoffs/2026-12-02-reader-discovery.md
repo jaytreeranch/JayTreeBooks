@@ -1,0 +1,8 @@
+# Reader discovery SEO - development checkpoint
+Base: production main 8473364f6deed711d0d58abc010d711ad3a6477e.
+Branch: feat/reader-discovery-seo-20261202.
+Scope: reading-guides.html adds six edition links, corrects the unsupported novella first-chapter assertion, and adds natural story-specific discovery copy. Existing four guides, canonical, commerce destinations and navigation preserved. Amazon rank collector checks six distinct ASINs across the unchanged 25 search phrases, preserving historical reports and request budget.
+Tests: three new offline tests and seven genre link regression tests PASS; git diff --check PASS. Full site/browser acceptance and live deployment not performed. No paid provider calls or metadata changes.
+GSC: prior first-party authorization and Nov 16 indexing receipts documented; current query snapshot unavailable. LAN collector directory inspection timed out on GE78; Desktop restricted service denied access. Do not weaken permissions. Use authorized GE78 owner context and existing read-only collector, inspect timeouts and collect latest settled 28-day property and query rows. Never treat absent rows as zero or unranked.
+Amazon: Nov 15 report tested five novels, no relevant organic matches in sampled results; this is historical. Audit six authenticated KDP editions and Author Central, verify Goodreads ISBN/ASIN matches; don't publish unverified profiles.
+Next: complete offline full regressions/browser test, verify remote checkpoint, coordinate PR and production release separately; recover direct Google report and account metadata. Rollback: discard/revert this feature branch before merge; after merge revert only this change. No live changes, no credential changes, no extra costs.

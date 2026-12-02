@@ -1,3 +1,8 @@
+## 2026-12-02 - Reader discovery and six-edition rank coverage (development)
+
+Reader guide expanded with premise-led links to all six editions; existing Amazon collector includes the separate novella without adding keywords or increasing request count. Focused tests 10/10 PASS; no live provider call or deployment. Google Search Analytics current snapshot remains blocked; KDP/Author Central authenticated metadata and Goodreads edition records unverified. See docs/handoffs/2026-12-02-reader-discovery.md.
+
+---
 ## 2026-12-01 - Approved digital audiobook refund policy release prepared
 
 Policy and storefront links added; tests PASS; live deployment verification pending. See docs/handoffs/2026-12-01-audiobook-refund-release.md.
