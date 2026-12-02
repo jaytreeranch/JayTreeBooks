@@ -1,3 +1,8 @@
+## 2026-12-02 - Consolidated Google collector and browser QC
+
+Existing first-party collector integrated from the earlier feature branch. Two ordinary US query/device reads replace the former 24 reads; 15 exact phrases, unchanged historical schema, bounded pagination. Live collection PASS and private dated history/dashboard updated. 83 Python and 78 Node tests PASS, catalog and preview checks PASS, Chrome 320/390/768/1440 PASS. December 2 existing five-novel Amazon report recovered, one organic match; remaining provider quota unknown. No duplicate API run. Website production publication and authenticated KDP/Goodreads verification pending. Rollback: revert this isolated feature change, retain historical private reports. See dated handoff.
+
+---
 ## 2026-12-02 - Reader discovery and six-edition rank coverage (development)
 
 Reader guide expanded with premise-led links to all six editions; existing Amazon collector includes the separate novella without adding keywords or increasing request count. Focused tests 10/10 PASS; no live provider call or deployment. Google Search Analytics current snapshot remains blocked; KDP/Author Central authenticated metadata and Goodreads edition records unverified. See docs/handoffs/2026-12-02-reader-discovery.md.
