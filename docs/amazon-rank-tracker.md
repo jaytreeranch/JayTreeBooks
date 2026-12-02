@@ -2,7 +2,11 @@
 
 This tracker uses Canopy's GraphQL Amazon search data to check where a target Amazon ASIN appears for selected shopper search phrases.
 
-## Target
+## Current portfolio
+
+Six distinct Kindle ASINs are tracked, including the separate Hollow Bell novella B0HD2H8586. The existing 25 keyword requests cover every edition; adding the novella does not increase per-run API requests. No new schedule or live API run was authorized on December 2.
+
+## Historical initial target
 
 - Book: The Hollow Bell: A Millbrook Falls Mystery
 - Kindle ASIN: `B0HD52HGGZ`
