@@ -1,0 +1,28 @@
+import unittest
+import json
+from pathlib import Path
+from scripts.build_book_discovery import build, ROOT
+
+class BookDiscoveryTests(unittest.TestCase):
+    def test_generated_sections_in_sync(self):
+        result=build(ROOT)
+        self.assertEqual(len(result),13)
+        for path,text in result.items():
+            self.assertEqual(path.read_text(encoding="utf-8"),text)
+    def test_exact_edition_links_and_truthful_guides(self):
+        records=json.loads((ROOT/"data/book-discovery.json").read_text(encoding="utf-8"))
+        catalog=json.loads((ROOT/"data/storefront-catalog.json").read_text(encoding="utf-8"))["books"]
+        self.assertEqual(len(records),6)
+        self.assertEqual(len({r["goodreads_url"] for r in records.values()}),6)
+        for b in catalog:
+            r=records[b["slug"]]
+            book=(ROOT/b["book_page"]).read_text(encoding="utf-8")
+            sample=(ROOT/b["sample_page"]).read_text(encoding="utf-8")
+            self.assertIn(r["goodreads_url"],book)
+            self.assertIn(r["goodreads_format"],book)
+            self.assertEqual(book.count('id="goodreads-edition"'),1)
+            self.assertEqual(sample.count('id="listening-guide"'),1)
+            self.assertIn("not a transcript",sample)
+            self.assertIn(b["payhip_url"],sample)
+        home=(ROOT/"home-v2.html").read_text(encoding="utf-8")
+        self.assertIn("6 Kindle Unlimited editions",home)

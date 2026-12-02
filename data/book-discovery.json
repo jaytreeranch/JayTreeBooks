@@ -1,0 +1,44 @@
+{
+  "the-hollow-bell-novella": {
+    "goodreads_url": "https://www.goodreads.com/book/show/257165586",
+    "goodreads_format": "Kindle",
+    "goodreads_asin": "B0HD2H8586",
+    "genre": "Short atmospheric cold-case mystery",
+    "listening_prompt": "Choose the novella for a shorter telling of the Millbrook Falls mystery. Notice how the bell and buried secrets connect the investigation to the past; the novella is not a sequel."
+  },
+  "the-hollow-year": {
+    "goodreads_url": "https://www.goodreads.com/book/show/257256654",
+    "goodreads_format": "Paperback",
+    "goodreads_asin": "B0HG22KJHW",
+    "genre": "Memory and disappearance mystery",
+    "listening_prompt": "Consider the ordinary details that suggest a missing person once existed. How can a clue survive when everyone else forgets the person it points to?"
+  },
+  "the-correction": {
+    "goodreads_url": "https://www.goodreads.com/book/show/257201629",
+    "goodreads_format": "Hardcover",
+    "goodreads_asin": "B0HFX7ZB35",
+    "genre": "Archival conspiracy and psychological mystery",
+    "listening_prompt": "Consider the moment a document stops being reliable evidence. What happens when the official version of events and the memory of those events begin to diverge?"
+  },
+  "the-absconding": {
+    "goodreads_url": "https://www.goodreads.com/book/show/257216058",
+    "goodreads_format": "Hardcover",
+    "goodreads_asin": "B0HFYX25MC",
+    "genre": "Family secrets and folklore mystery",
+    "listening_prompt": "Consider the conflict between grief, the family beehives, and the explanation of a suspicious death. Which inherited detail seems to carry more meaning than it first appears?"
+  },
+  "the-hollow-bell": {
+    "goodreads_url": "https://www.goodreads.com/book/show/256471196",
+    "goodreads_format": "Hardcover",
+    "goodreads_asin": "B0HD52PY58",
+    "genre": "Winter cold-case mystery",
+    "listening_prompt": "Consider the tension between an old disappearance, a frozen landscape, and an unsettling local legend. What makes a familiar town feel like an unreliable witness?"
+  },
+  "second-draft": {
+    "goodreads_url": "https://www.goodreads.com/book/show/257233392",
+    "goodreads_format": "Paperback",
+    "goodreads_asin": "B0HFZ1K55X",
+    "genre": "Reality-bending psychological suspense",
+    "listening_prompt": "Listen for the difference between what Nora rehearses and what actually happens. Which detail makes a conversation feel less like practice and more like evidence?"
+  }
+}
