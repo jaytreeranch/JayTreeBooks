@@ -26,10 +26,22 @@ def build(root):
             continue
         slug=book["slug"]; record=data[slug]
         title=book["title"]+(" ("+book["edition"]+")" if book["edition"]!="Novel" else "")
-        url=record["goodreads_url"]; fmt=record["goodreads_format"]
-        if not re.fullmatch(r"https://www\.goodreads\.com/book/show/[0-9]+",url) or fmt not in ("Paperback","Hardcover","Kindle"):
-            raise ValueError("Unverified Goodreads record")
-        section='<section class="book-section" id="goodreads-edition"><h2>Find this book on Goodreads</h2><p>View the '+escape(fmt)+' record for '+escape(title)+' by JayTree Books. Goodreads lists individual formats separately.</p><p><a class="cta" href="'+escape(url,quote=True)+'" target="_blank" rel="noopener noreferrer">View '+escape(title)+' on Goodreads ('+escape(fmt)+')</a></p></section>'
+        editions=[{"url":record["goodreads_url"],"format":record["goodreads_format"],"asin":record["goodreads_asin"]}]+record.get("goodreads_additional_editions",[])
+        seen_formats=set()
+        seen_ids=set()
+        seen_urls=set()
+        links=[]
+        for item in sorted(editions,key=lambda x:("Kindle","Paperback","Hardcover").index(x["format"])):
+            url,fmt,asin=item["url"],item["format"],item["asin"]
+            if (not re.fullmatch(r"https://www\.goodreads\.com/book/show/[0-9]+",url)
+                or not re.fullmatch(r"[A-Z0-9]{10}",asin)
+                or fmt not in ("Paperback","Hardcover","Kindle")
+                or fmt in seen_formats or asin in seen_ids or url in seen_urls
+                or (fmt=="Kindle" and book["amazon_url"].rstrip("/").split("/")[-1]!=asin)):
+                raise ValueError("Unverified or duplicate Goodreads edition")
+            seen_formats.add(fmt);seen_ids.add(asin);seen_urls.add(url)
+            links.append('<a class="cta" href="'+escape(url,quote=True)+'" target="_blank" rel="noopener noreferrer">View '+escape(title)+' on Goodreads ('+escape(fmt)+')</a>')
+        section='<section class="book-section" id="goodreads-edition"><h2>Find this book on Goodreads</h2><p>Explore the verified edition records for '+escape(title)+' by JayTree Books. Goodreads lists formats separately; only confirmed records are linked here.</p>'+''.join('<p>'+link+'</p>' for link in links)+'</section>'
         p=root/book["book_page"]
         outputs[p]=replace_section(p.read_text(encoding="utf-8"),"GOODREADS_EDITION",section)
         if book["audiobook_status"]!="available":continue

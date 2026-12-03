@@ -26,3 +26,21 @@ class BookDiscoveryTests(unittest.TestCase):
             self.assertIn(b["payhip_url"],sample)
         home=(ROOT/"home-v2.html").read_text(encoding="utf-8")
         self.assertIn("6 Kindle Unlimited editions",home)
+
+    def test_all_fifteen_verified_format_links(self):
+        records=json.loads((ROOT/"data/book-discovery.json").read_text(encoding="utf-8"))
+        catalog=json.loads((ROOT/"data/storefront-catalog.json").read_text(encoding="utf-8"))["books"]
+        urls=set()
+        ids=set()
+        for book in catalog:
+            r=records[book["slug"]]
+            editions=[{"url":r["goodreads_url"],"format":r["goodreads_format"],"asin":r["goodreads_asin"]}]+r.get("goodreads_additional_editions",[])
+            page=(ROOT/book["book_page"]).read_text(encoding="utf-8")
+            self.assertEqual(len({x["format"] for x in editions}),len(editions))
+            for item in editions:
+                self.assertNotIn(item["url"],urls)
+                self.assertNotIn(item["asin"],ids)
+                urls.add(item["url"]);ids.add(item["asin"])
+                self.assertEqual(page.count('href="'+item["url"]+'"'),1)
+                if item["format"]=="Kindle":self.assertTrue(book["amazon_url"].endswith(item["asin"]))
+        self.assertEqual(len(urls),15)
