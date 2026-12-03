@@ -11,34 +11,89 @@
     "goodreads_format": "Paperback",
     "goodreads_asin": "B0HG22KJHW",
     "genre": "Memory and disappearance mystery",
-    "listening_prompt": "Consider the ordinary details that suggest a missing person once existed. How can a clue survive when everyone else forgets the person it points to?"
+    "listening_prompt": "Consider the ordinary details that suggest a missing person once existed. How can a clue survive when everyone else forgets the person it points to?",
+    "goodreads_additional_editions": [
+      {
+        "url": "https://www.goodreads.com/book/show/257225439",
+        "format": "Hardcover",
+        "asin": "B0HFY7X95Y"
+      },
+      {
+        "url": "https://www.goodreads.com/book/show/257222049",
+        "format": "Kindle",
+        "asin": "B0HFXF8MTP"
+      }
+    ]
   },
   "the-correction": {
     "goodreads_url": "https://www.goodreads.com/book/show/257201629",
     "goodreads_format": "Hardcover",
     "goodreads_asin": "B0HFX7ZB35",
     "genre": "Archival conspiracy and psychological mystery",
-    "listening_prompt": "Consider the moment a document stops being reliable evidence. What happens when the official version of events and the memory of those events begin to diverge?"
+    "listening_prompt": "Consider the moment a document stops being reliable evidence. What happens when the official version of events and the memory of those events begin to diverge?",
+    "goodreads_additional_editions": [
+      {
+        "url": "https://www.goodreads.com/book/show/257178645",
+        "format": "Paperback",
+        "asin": "B0HFV8GG73"
+      },
+      {
+        "url": "https://www.goodreads.com/book/show/257177371",
+        "format": "Kindle",
+        "asin": "B0HFV8KCVL"
+      }
+    ]
   },
   "the-absconding": {
     "goodreads_url": "https://www.goodreads.com/book/show/257216058",
     "goodreads_format": "Hardcover",
     "goodreads_asin": "B0HFYX25MC",
     "genre": "Family secrets and folklore mystery",
-    "listening_prompt": "Consider the conflict between grief, the family beehives, and the explanation of a suspicious death. Which inherited detail seems to carry more meaning than it first appears?"
+    "listening_prompt": "Consider the conflict between grief, the family beehives, and the explanation of a suspicious death. Which inherited detail seems to carry more meaning than it first appears?",
+    "goodreads_additional_editions": [
+      {
+        "url": "https://www.goodreads.com/book/show/257214958",
+        "format": "Paperback",
+        "asin": "B0HFY538WC"
+      },
+      {
+        "url": "https://www.goodreads.com/book/show/257213295",
+        "format": "Kindle",
+        "asin": "B0HDWRVSXQ"
+      }
+    ]
   },
   "the-hollow-bell": {
     "goodreads_url": "https://www.goodreads.com/book/show/256471196",
     "goodreads_format": "Hardcover",
     "goodreads_asin": "B0HD52PY58",
     "genre": "Winter cold-case mystery",
-    "listening_prompt": "Consider the tension between an old disappearance, a frozen landscape, and an unsettling local legend. What makes a familiar town feel like an unreliable witness?"
+    "listening_prompt": "Consider the tension between an old disappearance, a frozen landscape, and an unsettling local legend. What makes a familiar town feel like an unreliable witness?",
+    "goodreads_additional_editions": [
+      {
+        "url": "https://www.goodreads.com/book/show/256469639",
+        "format": "Paperback",
+        "asin": "B0HD5RH8X5"
+      }
+    ]
   },
   "second-draft": {
     "goodreads_url": "https://www.goodreads.com/book/show/257233392",
     "goodreads_format": "Paperback",
     "goodreads_asin": "B0HFZ1K55X",
     "genre": "Reality-bending psychological suspense",
-    "listening_prompt": "Listen for the difference between what Nora rehearses and what actually happens. Which detail makes a conversation feel less like practice and more like evidence?"
+    "listening_prompt": "Listen for the difference between what Nora rehearses and what actually happens. Which detail makes a conversation feel less like practice and more like evidence?",
+    "goodreads_additional_editions": [
+      {
+        "url": "https://www.goodreads.com/book/show/257233721",
+        "format": "Hardcover",
+        "asin": "B0HFZ36PKP"
+      },
+      {
+        "url": "https://www.goodreads.com/book/show/257232084",
+        "format": "Kindle",
+        "asin": "B0HFYQ9KGV"
+      }
+    ]
   }
 }
