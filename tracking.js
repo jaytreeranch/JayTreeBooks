@@ -134,15 +134,27 @@
   // Never treat checkout intent as a completed purchase or report monetary revenue.
   if (["jaytreebooks.com","www.jaytreebooks.com"].includes(window.location.hostname) &&
       typeof document.addEventListener === "function") {
-    const slugs = new Set(["second-draft","the-hollow-year","the-hollow-bell",
-      "the-hollow-bell-novella","the-absconding","the-correction"]);
+    // Match the exact verified product for each book, even after Google adds
+    // a cross-domain linker parameter. Never send the URL or linker value.
+    const payhipProducts = new Map([
+      ["second-draft", "https://payhip.com/b/GejHn"],
+      ["the-hollow-year", "https://payhip.com/b/Zf7tv"],
+      ["the-hollow-bell", "https://payhip.com/b/0BeoF"],
+      ["the-hollow-bell-novella", "https://payhip.com/b/EWc5q"],
+      ["the-absconding", "https://payhip.com/b/q3GfL"],
+      ["the-correction", "https://payhip.com/b/OPaGw"]
+    ]);
     document.addEventListener("click", event => {
       const link = event.target?.closest?.('a[data-track="audiobook_payhip"]');
       if (!link) return;
       const book = link.dataset.book || document.body?.dataset?.book || "";
-      if (!slugs.has(book)) return;
+      const expected = payhipProducts.get(book);
+      if (!expected) return;
       const href = link.getAttribute("href") || "";
-      if (!/^https:\/\/payhip\.com\/b\/[a-zA-Z0-9]+$/.test(href)) return;
+      const match = href.match(/^(https:\/\/payhip\.com\/b\/[a-zA-Z0-9]+)(?:\?([^#]*))?$/);
+      if (!match || match[1] !== expected) return;
+      const query = new URLSearchParams(match[2] || "");
+      if ([...query.keys()].some(key => key !== "_gl" && !UTM_KEYS.includes(key))) return;
       const path = window.location.pathname;
       const surface = path.startsWith("/audiobooks/") ? "audiobook_detail" :
         path.startsWith("/audio/") ? "audio_sample" :
