@@ -44,3 +44,16 @@ class BookDiscoveryTests(unittest.TestCase):
                 self.assertEqual(page.count('href="'+item["url"]+'"'),1)
                 if item["format"]=="Kindle":self.assertTrue(book["amazon_url"].endswith(item["asin"]))
         self.assertEqual(len(urls),15)
+
+    def test_novel_or_novella_guide_distinguishes_editions_and_preview(self):
+        page=(ROOT/"reading-guides.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count('id="novel-or-novella"'),1)
+        guide=page.split('id="novel-or-novella"',1)[1].split('</article>',1)[0]
+        for slug in ("the-hollow-bell","the-hollow-bell-novella"):
+            for kind in ("books","audiobooks"):
+                route=f"{kind}/{slug}.html"
+                self.assertIn(f'href="/{route}"',guide)
+                self.assertTrue((ROOT/route).is_file())
+        self.assertIn("not consecutive installments",guide)
+        self.assertIn("digitally generated narration",guide)
+        self.assertIn("not the complete audiobook",guide)
