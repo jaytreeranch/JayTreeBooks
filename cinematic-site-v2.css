@@ -182,3 +182,7 @@ body.jt-modernized .policy-card{min-width:0;max-width:100%;overflow-wrap:anywher
 .jt-cinematic .jt-home-discovery a{color:#f0c876;text-decoration:underline;text-underline-offset:4px}
 .jt-cinematic .jt-home-discovery a:hover,.jt-cinematic .jt-home-discovery a:focus-visible{color:#fff3d4}
 @media(max-width:480px){.jt-cinematic .jt-home-discovery{display:grid;gap:14px}}
+
+/* Public audiobook bundle promotion */
+.jt-bundle-offer .jt-bundle-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;max-width:100%}
+.jt-bundle-offer .jt-btn{max-width:100%;white-space:normal;box-sizing:border-box}
