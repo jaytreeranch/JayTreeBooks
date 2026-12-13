@@ -1,3 +1,6 @@
+## 2026-12-13: R17 live Kit story reward acceptance
+[Handoff](handoffs/2026-12-13-mystery-vault-live-kit-delivery.md). Isolated QA form published, one internal subscriber verified, actual confirmation email and ZIP download PASS, exact PDF/EPUB member hashes match. Existing Case Files untouched. Dynamic bonus delivery and secure production service pending; unlinked QA form, public Vault HOLD.
+
 ## 2026-12-13: R16 checkout acceptance and Kit confirmation setup
 [Handoff](handoffs/2026-12-13-mystery-vault-kit-confirmation.md). All five checkout amounts and consumed 100% reuse rejection verified; wrong-product test not executed. Kit authenticated, isolated inline QA form editor, confirmation ON/auto-confirm OFF and download selected. Verified ZIP ready; native picker failed filename readback; owner file selection required. No verified upload/save/publish/enrollment. Production service and release HOLD.
 
