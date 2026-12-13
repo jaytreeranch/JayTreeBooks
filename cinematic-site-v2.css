@@ -186,3 +186,29 @@ body.jt-modernized .policy-card{min-width:0;max-width:100%;overflow-wrap:anywher
 /* Public audiobook bundle promotion */
 .jt-bundle-offer .jt-bundle-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;max-width:100%}
 .jt-bundle-offer .jt-btn{max-width:100%;white-space:normal;box-sizing:border-box}
+
+/* The platform puzzle and audiobook sampler */
+#listen-tonight,#platform-puzzle { scroll-margin-top: 6rem; }
+#listen-tonight .jt-wrap > div:first-child { flex: 1 1 32rem; min-width: 0; }
+#listen-tonight .jt-bundle-actions { gap: .6rem; }
+.jt-rail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem 6%; align-items: center; }
+.jt-rail > * { min-width: 0; }
+.jt-rail .jt-btn { max-width: 100%; box-sizing: border-box; white-space: normal; }
+.jt-rail .jt-overline { line-height: 1.6; }
+.jt-rail p { max-width: 62ch; margin: .85em 0 1.25em; }
+.jt-rail-ticket { background: #f1e5c9; padding: clamp(16px, 3vw, 40px); color: #15282a; border-radius: 4px; outline: 1px solid #9c8965; outline-offset: -7px; }
+.jt-rail-ticket p, .jt-rail-ticket .jt-overline { color: #1a3335; }
+.jt-rail-ticket table { width: 100%; border-collapse: collapse; text-align: left; font: 600 clamp(.8rem, 1.5vw, 1rem)/1.45 ui-monospace, monospace; color: #10282b; }
+.jt-rail-ticket th { font: 600 .8rem/1.3 Arial, sans-serif; }
+.jt-rail-ticket :is(th,td) { padding: .62em 0; border-bottom: 1px dashed #837453; }
+.jt-rail-ticket :is(td,th):last-child { text-align: center; }
+.jt-rail-ticket summary { padding: 1em 0 .7em; color: #66330e; font-weight: bold; cursor: pointer; }
+.jt-rail-ticket summary:focus-visible { outline: 2px solid currentColor; }
+.jt-rail-more { grid-column: 1 / -1; border-top: 1px solid #93774d88; padding-top: 2rem; }
+.jt-rail-more h3 { font: 400 1.7rem/1.25 Georgia, serif; margin: 0; }
+.jt-rail-more .jt-actions { align-items: center; gap: 1.4rem; }
+@media (max-width: 800px) {
+  .jt-rail { grid-template-columns: 1fr; gap: 1.6rem; }
+  #listen-tonight .jt-bundle-actions { width: 100%; }
+  #listen-tonight .jt-btn { flex: 1 1 12rem; }
+}
