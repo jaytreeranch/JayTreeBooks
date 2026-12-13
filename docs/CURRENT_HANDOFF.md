@@ -1,3 +1,6 @@
+## 2026-12-13: R19 Cloudflare infrastructure canary
+[Handoff](handoffs/2026-12-13-mystery-vault-cloudflare-canary.md). Owner-approved free-only Workers/D1 setup completed. Live HTTPS health and database binding PASS from Desktop and GE75; entry/spin rejected. Closed QA infrastructure only; actual transactional award and delivery cloud integration pending. Billing API access unavailable; screenshot indicates Free allowance, no paid upgrade or billable feature enabled. Public promotion HOLD.
+
 ## 2026-12-13: R18 local reward allocation service (WIP)
 [Handoff](handoffs/2026-12-13-mystery-vault-lan-service.md). Cloudflare removed. Durable SQLite ledger + loopback HTTP adapter, 30/30 cross-host QA tests and actual R14 browser integration PASS. Fixture-only addresses, coupons and confirmation; live mode prohibited. Public HTTPS ingress, protected credentials, real dynamic reward transport and final independent acceptance pending. No public deployment; HOLD.
 
