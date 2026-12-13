@@ -29,10 +29,26 @@ class MerchandiseOfferTests(unittest.TestCase):
         import json
         catalog = json.loads((ROOT / "data/merch-catalog.json").read_text(encoding="utf-8"))
         page = (ROOT / "merch.html").read_text(encoding="utf-8")
-        self.assertEqual(len(catalog["products"]), 12)
-        self.assertEqual(page.count('class="merch-card"'), 12)
+        self.assertGreater(len(catalog["products"]), 0)
+        self.assertEqual(page.count('class="merch-card"'), len(catalog["products"]))
         for row in catalog["products"]:
             self.assertIn(catalog["store"] + "/products/" + row["slug"], page)
         for name in ("home-v2.html", "books.html", "audiobooks.html", "samples.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
             self.assertGreaterEqual(source.count('href="merch.html"'), 2)
+
+    def test_merch_generator_and_invalid_input(self):
+        import sys, json, copy
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_merch_catalog as gen
+        data=json.loads((ROOT/"data/merch-catalog.json").read_text(encoding="utf-8"))
+        page=(ROOT/"merch.html").read_text(encoding="utf-8")
+        self.assertEqual(gen.build(page,data),page)
+        changed=copy.deepcopy(data); changed["products"][0]["price"]="$20.99"
+        self.assertIn("$20.99",gen.build(page,changed))
+        changed=copy.deepcopy(data); changed["products"].append(changed["products"][0])
+        with self.assertRaises(AssertionError):gen.build(page,changed)
+        changed=copy.deepcopy(data); changed["products"][0]["image"]="https://example.com/image.png"
+        with self.assertRaises(AssertionError):gen.build(page,changed)
+        changed=copy.deepcopy(data); changed["products"]=[]
+        with self.assertRaises(AssertionError):gen.build(page,changed)
