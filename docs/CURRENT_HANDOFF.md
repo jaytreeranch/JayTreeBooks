@@ -1,3 +1,6 @@
+## 2026-12-13: R16 checkout acceptance and Kit confirmation setup
+[Handoff](handoffs/2026-12-13-mystery-vault-kit-confirmation.md). All five checkout amounts and consumed 100% reuse rejection verified; wrong-product test not executed. Kit authenticated, isolated inline QA form editor, confirmation ON/auto-confirm OFF and download selected. Verified ZIP ready; native picker failed filename readback; owner file selection required. No verified upload/save/publish/enrollment. Production service and release HOLD.
+
 ## 2026-12-13: R15 actual Payhip coupon acceptance
 [Coupon handoff](handoffs/2026-12-13-mystery-vault-payhip-coupons.md). Four real QA discount coupons 10/15/20/25%, exact Second Draft individual scope and 0/1 uses verified; prior 100% consumed 1/1. Live $1.79 10% checkout PASS, no paid order. Remaining totals and rejection tests pending due stale shared checkout UIA. No production enrollment, inventory, deployment or release. R14 frontend preserved; HOLD.
 
