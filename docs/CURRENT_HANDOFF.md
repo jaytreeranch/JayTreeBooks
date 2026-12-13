@@ -1,3 +1,6 @@
+## 2026-12-13: R15 actual Payhip coupon acceptance
+[Coupon handoff](handoffs/2026-12-13-mystery-vault-payhip-coupons.md). Four real QA discount coupons 10/15/20/25%, exact Second Draft individual scope and 0/1 uses verified; prior 100% consumed 1/1. Live $1.79 10% checkout PASS, no paid order. Remaining totals and rejection tests pending due stale shared checkout UIA. No production enrollment, inventory, deployment or release. R14 frontend preserved; HOLD.
+
 ## 2026-12-13: Mystery Vault spinner website integration (WIP)
 [Release handoff](handoffs/2026-12-13-mystery-vault-spinner.md). Owner-accepted wheel integrated into dedicated website page, server-assigned results only, fail-closed default. Local browser fixture QA PASS, 21 responsive outcome cases and 7.70-second spin. Production API, actual coupon inventory, enrollment/delivery and release acceptance pending; no live page or navigation change. Prior $0.00 audiobook redemption verified; GE78 interactive session disconnected. HOLD.
 
