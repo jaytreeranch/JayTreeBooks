@@ -144,7 +144,7 @@ f'''<section class="jt-hero" id="top"><div class="jt-wrap jt-hero-grid">
 <a href="mystery-books.html">New mystery books &amp; thrillers</a>
 <a href="kindle-unlimited-mystery-books.html">{ku_count} Kindle Unlimited editions</a>
 </nav></div></section>
-<section class="jt-listen-strip jt-bundle-offer" id="merchandise" aria-label="JayTree collectible merchandise"><div class="jt-wrap"><div><strong>The mystery continues beyond the page.</strong><span>Five collectible JayTree vinyl stickers &middot; $4.99 each &middot; Made to order</span></div><div class="jt-bundle-actions"><a class="jt-btn primary" href="https://jaytree-marketplace-shop.fourthwall.com/collections/apparel-gifts" data-track="storefront_merchandise" data-placement="home_merchandise">Shop JayTree Merchandise</a></div></div></section>
+<section class="jt-listen-strip jt-bundle-offer" id="merchandise" aria-label="JayTree collectible merchandise"><div class="jt-wrap"><div><strong>The mystery continues beyond the page.</strong><span>Apparel, coffee mugs and collectible stickers &middot; Browse prices &middot; Made to order</span></div><div class="jt-bundle-actions"><a class="jt-btn primary" href="merch.html" data-track="storefront_merchandise" data-placement="home_merchandise">Browse JayTree Merchandise</a></div></div></section>
 <section class="jt-case-feature" id="challenge"><div class="jt-wrap"><span class="jt-overline">Mystery Challenge · Case 001</span><h2>Can you solve the case?</h2><div class="jt-actions"><a class="jt-btn secondary" href="experiences-v2.html">Explore the mysteries</a><a class="jt-text-link" href="https://www.youtube.com/watch?v=643W5-_bLPA">Watch the case →</a></div></div></section>'''+newsletter())
 
 
