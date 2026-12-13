@@ -3,7 +3,7 @@ import unittest
 from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "https://jaytree-marketplace-shop.fourthwall.com/collections/apparel-gifts"
+URL = "merch.html"
 
 class Links(HTMLParser):
     def __init__(self):
@@ -18,9 +18,21 @@ class MerchandiseOfferTests(unittest.TestCase):
         html = (ROOT / "home-v2.html").read_text(encoding="utf-8")
         parser = Links()
         parser.feed(html)
-        matches = [x for x in parser.links if x.get("href") == URL]
+        matches = [x for x in parser.links if x.get("href") == URL and x.get("data-placement") == "home_merchandise"]
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0].get("data-placement"), "home_merchandise")
         self.assertEqual(html.count('id="merchandise"'), 1)
-        self.assertIn("$4.99 each", html)
+        self.assertIn("Browse prices", html)
         self.assertIn('href="https://shop.jaytreebooks.com/b/8zbFB"', html)
+
+    def test_catalog_and_navigation(self):
+        import json
+        catalog = json.loads((ROOT / "data/merch-catalog.json").read_text(encoding="utf-8"))
+        page = (ROOT / "merch.html").read_text(encoding="utf-8")
+        self.assertEqual(len(catalog["products"]), 12)
+        self.assertEqual(page.count('class="merch-card"'), 12)
+        for row in catalog["products"]:
+            self.assertIn(catalog["store"] + "/products/" + row["slug"], page)
+        for name in ("home-v2.html", "books.html", "audiobooks.html", "samples.html"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            self.assertGreaterEqual(source.count('href="merch.html"'), 2)

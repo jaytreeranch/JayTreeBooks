@@ -17,6 +17,7 @@ NAV = [
  ("Home", "home-v2.html", "home"),
  ("Books", "books.html", "books"),
  ("Audiobooks", "audiobooks.html", "audio"),
+ ("Merch", "merch.html", "merch"),
  ("The Series", "series-v2.html", "series"),
  ("Samples", "samples.html", "samples"),
  ("About", "about.html", "about"),
@@ -48,7 +49,7 @@ def header(page="",root=""):
 
 def footer(root="", hidden_path=False):
     links=[
-        ("Books","books.html"),("Audiobooks","audiobooks.html"),("Free samples","samples.html"),
+        ("Books","books.html"),("Audiobooks","audiobooks.html"),("Merch","merch.html"),("Free samples","samples.html"),
         ("Series","series-v2.html"),("Reading guides","reading-guides.html"),
         ("Videos & challenge","experiences-v2.html"),("Case Files","case-files.html"),
         ("About","about.html"),("Privacy","privacy.html"),("Terms","terms.html")
@@ -267,6 +268,7 @@ def remove_duplicate_legacy_header(source):
 def customize(path,root="",page="",book=None):
     source=path.read_text(encoding="utf-8")
     if 'jt-cinematic jt-modernized' in source:
+        source = re.sub(r'<header class="jt-header">.*?</header>', lambda m: header(page,root), source, count=1, flags=re.S)
         return remove_duplicate_legacy_header(ensure_buy_panel(source,book,path))
     # Preserve canonical URLs, structured data, existing main/story sections,
     # action hooks, lazy video playback, PWA, Kit and GA4.
@@ -289,7 +291,7 @@ def modernize_catalog(page, key):
     """Shared navigation for the three generated storefronts without altering static cards."""
     source=(ROOT/page).read_text(encoding="utf-8")
     if '<header class="jt-header">' in source:
-        return source
+        return re.sub(r'<header class="jt-header">.*?</header>', lambda m: header(key), source, count=1, flags=re.S)
     old=re.search(r'<header class="sf-(?:header|cine-header)"[^>]*>.*?</header>',source,flags=re.S)
     if not old:
         raise ValueError(page+" missing old header")

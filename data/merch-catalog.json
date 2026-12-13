@@ -1,0 +1,102 @@
+{
+  "checked": "2026-12-13",
+  "store": "https://jaytree-marketplace-shop.fourthwall.com",
+  "products": [
+    {
+      "name": "The Hollow Bell — Millbrook Falls T-Shirt",
+      "slug": "the-hollow-bell-millbrook-falls-t-shirt",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/82e42f4a-037f-4935-8561-61e74937652f.webp",
+      "price": "From $16.99",
+      "design": "The Hollow Bell",
+      "category": "T-shirt"
+    },
+    {
+      "name": "JayTree Universe — Literary Crest Hoodie",
+      "slug": "jaytree-universe-literary-crest-hoodie",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/e470cb82-1bdf-4285-9d03-91e39aaeb78e.webp",
+      "price": "From $29.69",
+      "design": "JayTree Universe",
+      "category": "Hoodie"
+    },
+    {
+      "name": "Millbrook Falls — Literary Coffee Mug",
+      "slug": "millbrook-falls-literary-coffee-mug",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/596a7a4c-3b3d-4c6a-8537-7388b5b046e2.webp",
+      "price": "$9.99",
+      "design": "Millbrook Falls",
+      "category": "Mug"
+    },
+    {
+      "name": "The Hollow Bell — Literary Coffee Mug",
+      "slug": "the-hollow-bell-literary-coffee-mug",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/ba2c2022-6d88-4bb5-bc03-71c8455e8bac.webp",
+      "price": "$9.99",
+      "design": "The Hollow Bell",
+      "category": "Mug"
+    },
+    {
+      "name": "Second Draft — Literary Coffee Mug",
+      "slug": "second-draft-literary-coffee-mug",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/4b1603c3-5e52-4222-a7c5-18b3e8e7a80e.webp",
+      "price": "$9.99",
+      "design": "Second Draft",
+      "category": "Mug"
+    },
+    {
+      "name": "JayTree Universe — Literary Coffee Mug",
+      "slug": "jaytree-universe-literary-coffee-mug",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/4651247c-1dc6-4c45-8181-c5d62830efc8.webp",
+      "price": "$9.99",
+      "design": "JayTree Universe",
+      "category": "Mug"
+    },
+    {
+      "name": "Read Between the Clues — Literary Coffee Mug",
+      "slug": "read-between-the-clues-literary-coffee-mug",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/1145d4cb-895f-46d8-b916-88931403c705.webp",
+      "price": "$9.99",
+      "design": "Read Between the Clues",
+      "category": "Mug"
+    },
+    {
+      "name": "Second Draft — Collectible Vinyl Sticker",
+      "slug": "second-draft-collectible-vinyl-sticker",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/2770e863-9499-4a72-b435-532ea6fdbb77.webp",
+      "price": "$4.99",
+      "design": "Second Draft",
+      "category": "Sticker"
+    },
+    {
+      "name": "Read Between the Clues — Collectible Vinyl Sticker",
+      "slug": "read-between-the-clues-collectible-vinyl-sticker",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/0f4ada20-0761-4ddd-8e98-cefbb46857c4.webp",
+      "price": "$4.99",
+      "design": "Read Between the Clues",
+      "category": "Sticker"
+    },
+    {
+      "name": "JayTree Universe — Collectible Vinyl Sticker",
+      "slug": "jaytree-universe-collectible-vinyl-sticker",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/9b47c34b-a4cb-4550-b762-e94610e0ac5e.webp",
+      "price": "$4.99",
+      "design": "JayTree Universe",
+      "category": "Sticker"
+    },
+    {
+      "name": "Millbrook Falls — Collectible Vinyl Sticker",
+      "slug": "millbrook-falls-collectible-vinyl-sticker",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/f6a7a17e-cf11-4996-a0ba-a577ef9e0051.webp",
+      "price": "$4.99",
+      "design": "Millbrook Falls",
+      "category": "Sticker"
+    },
+    {
+      "name": "The Hollow Bell — Collectible Vinyl Sticker",
+      "slug": "the-hollow-bell-collectible-vinyl-sticker",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/ca6e6ba2-764d-47e8-bd52-45c86f06602c.webp",
+      "price": "$4.99",
+      "design": "The Hollow Bell",
+      "category": "Sticker"
+    }
+  ]
+}
