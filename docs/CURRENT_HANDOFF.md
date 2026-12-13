@@ -1,3 +1,6 @@
+## 2026-12-13: R18 local reward allocation service (WIP)
+[Handoff](handoffs/2026-12-13-mystery-vault-lan-service.md). Cloudflare removed. Durable SQLite ledger + loopback HTTP adapter, 30/30 cross-host QA tests and actual R14 browser integration PASS. Fixture-only addresses, coupons and confirmation; live mode prohibited. Public HTTPS ingress, protected credentials, real dynamic reward transport and final independent acceptance pending. No public deployment; HOLD.
+
 ## 2026-12-13: R17 live Kit story reward acceptance
 [Handoff](handoffs/2026-12-13-mystery-vault-live-kit-delivery.md). Isolated QA form published, one internal subscriber verified, actual confirmation email and ZIP download PASS, exact PDF/EPUB member hashes match. Existing Case Files untouched. Dynamic bonus delivery and secure production service pending; unlinked QA form, public Vault HOLD.
 
