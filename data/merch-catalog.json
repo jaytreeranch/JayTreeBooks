@@ -97,6 +97,22 @@
       "price": "$4.99",
       "design": "The Hollow Bell",
       "category": "Sticker"
+    },
+    {
+      "name": "Second Draft — Literary Writer's Notebook",
+      "slug": "second-draft-literary-writers-notebook",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/35e33aaa-6db0-4a48-a3b8-4e427c7561ba.webp",
+      "price": "$16.99",
+      "design": "Second Draft",
+      "category": "Notebook"
+    },
+    {
+      "name": "Read Between the Clues — Literary Book Tote",
+      "slug": "read-between-the-clues-literary-book-tote",
+      "image": "https://cdn.fourthwall.com/customizations/sh_1e828868-7049-4f76-ab8c-581ddc16d2dc/ca2996dc-3c99-424a-a0de-1653ebc49b05.webp",
+      "price": "$22.99",
+      "design": "Read Between the Clues",
+      "category": "Tote"
     }
   ]
 }
