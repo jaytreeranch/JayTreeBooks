@@ -1,0 +1,23 @@
+name: Check public merchandise inventory
+on:
+  schedule:
+    - cron: '23 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: merchandise-inventory-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/merch-catalog.json
+          sparse-checkout-cone-mode: false
+      - name: Compare public inventory with website catalog
+        run: python scripts/check_merch_storefront.py
