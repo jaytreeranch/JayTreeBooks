@@ -1,3 +1,6 @@
+## 2026-12-14: R20/R21 cloud QA and R22 Gmail transport
+[Handoff](handoffs/2026-12-14-mystery-vault-cloud-gmail.md). R21 hosted preview and cloud allocation tests preserved; live readback nine unique fixture awards, seven unique stock reservations, public gate closed. Gmail adapter 6/6 tests PASS; TLS/DPAPI verified; enrollment window open but credential not enrolled. Payhip dashboard now shows login. No new coupon, customer email, paid service or public release. Two owner authentication actions needed; real delivery integration and independent acceptance pending.
+
 ## 2026-12-13: R19 Cloudflare infrastructure canary
 [Handoff](handoffs/2026-12-13-mystery-vault-cloudflare-canary.md). Owner-approved free-only Workers/D1 setup completed. Live HTTPS health and database binding PASS from Desktop and GE75; entry/spin rejected. Closed QA infrastructure only; actual transactional award and delivery cloud integration pending. Billing API access unavailable; screenshot indicates Free allowance, no paid upgrade or billable feature enabled. Public promotion HOLD.
 
