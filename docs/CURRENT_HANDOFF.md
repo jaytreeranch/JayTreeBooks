@@ -1,3 +1,6 @@
+## 2026-12-15: R29 live website acceptance PASS
+Live HTTP200 navigation loader, wheel module and standalone preview. Fresh isolated Chrome profile on actual www.jaytreebooks.com: five-second popup, returning suppression, audiobook CTA above catalog, floating button, 320px layout, reduced-motion demo, dismissal and same-origin standalone PASS. Analytics destinations blocked during QA; no reward entry or prize issued. R26 health closed; R27 provisioning remains blocked and 50 coupons remain protected, not imported. Website interface ready as preview. Main observed 67fbd2b00977a2097aa02f2890e101c8c4c5ee9f. No additional spending.
+
 ## 2026-12-15: R29 website preview and corrected loader
 [Handoff](handoffs/2026-12-15-mystery-vault-r29-site-popup.md). Direct preview page and module now live HTTP200. Android icon automation commit 43dbd63915960ccd3e3700310a5a7102942a9bf8 removed the PWA loader. Moved loader to shared cinematic navigation script, browser regression PASS, verified main commit 67fbd2b00977a2097aa02f2890e101c8c4c5ee9f. Initial post-commit public shared script still old; popup deployment pending live verification. Actual reward service R26 closed, 50 protected unused coupons not imported. No customer launch or new expense.
 
