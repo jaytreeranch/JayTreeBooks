@@ -37,3 +37,14 @@ class PublicMerchTests(unittest.TestCase):
         self.assertEqual(reconcile(old,live)[0]["change"],"price")
         live.pop()
         self.assertIn("not_in_collection",[c["change"] for c in reconcile(old,live)])
+
+    def test_verified_custom_domain_and_reject_foreign_domain(self):
+        p=deepcopy(self.product)
+        p["mainEntityOfPage"]["@id"]="https://merch.jaytreebooks.com/products/"+self.slug
+        p["offers"][0]["url"]=p["mainEntityOfPage"]["@id"]+"?variant=1"
+        self.assertEqual(self.parse(p)["price"],"$16.99")
+        p["offers"][0]["url"]="https://foreign.example/products/"+self.slug
+        with self.assertRaises(ValueError):self.parse(p)
+        p["offers"][0]["url"]=p["mainEntityOfPage"]["@id"]+"?variant=1"
+        p["mainEntityOfPage"]["@id"]="https://foreign.example/products/"+self.slug
+        with self.assertRaises(ValueError):self.parse(p)

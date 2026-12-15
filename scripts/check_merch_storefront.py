@@ -11,6 +11,8 @@ from urllib.request import Request, urlopen
 from build_merch_catalog import ROOT, STORE, validate
 
 COLLECTION = STORE + "/collections/apparel-gifts"
+# Both hosts are verified as domains of the same Fourthwall shop.
+PRODUCT_HOSTS = {urlparse(STORE).netloc, "merch.jaytreebooks.com"}
 class PublicPage(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -58,14 +60,15 @@ def parse_product(text,slug):
     products=[b for b in p.blocks if isinstance(b,dict) and b.get("@type")=="Product"]
     if len(products)!=1: raise ValueError("Missing unique product schema: "+slug)
     obj=products[0]; url=STORE+"/products/"+slug
-    if obj.get("mainEntityOfPage",{}).get("@id")!=url or obj.get("brand",{}).get("name")!="JayTree Marketplace":
+    canonical=urlparse(obj.get("mainEntityOfPage",{}).get("@id",""))
+    if canonical.scheme!="https" or canonical.netloc not in PRODUCT_HOSTS or canonical.path!="/products/"+slug or canonical.query or canonical.fragment or obj.get("brand",{}).get("name")!="JayTree Marketplace":
         raise ValueError("Product identity mismatch: "+slug)
     offers=obj.get("offers")
     if not isinstance(offers,list) or not offers: raise ValueError("Missing offers: "+slug)
     available=[]
     for o in offers:
         parsed=urlparse(o["url"])
-        if o["priceCurrency"]!="USD" or parsed.scheme!="https" or parsed.netloc!=urlparse(STORE).netloc or parsed.path!="/products/"+slug:
+        if o["priceCurrency"]!="USD" or parsed.scheme!="https" or parsed.netloc not in PRODUCT_HOSTS or parsed.path!="/products/"+slug:
             raise ValueError("Unexpected variant currency or URL")
         status=o["availability"]
         if status not in ("https://schema.org/InStock","https://schema.org/OutOfStock","https://schema.org/SoldOut"):
