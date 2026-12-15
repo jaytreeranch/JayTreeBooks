@@ -14,7 +14,7 @@ def transport_api(session, token):
     """Fixed service origin. Never send bearer credentials to a redirect."""
     require(re.fullmatch('[a-f0-9]{64}',token))
     def call(action,payload):
-        require(action in {'claim','settle','reconcile','heartbeat'})
+        require(action in {'claim','settle','reconcile','heartbeat','readiness'})
         r=session.post('https://jaytree-mystery-vault.jaytreebooks.workers.dev/pilot-worker/'+action,
                        headers={'Authorization':'Bearer '+token,'Accept':'application/json'},
                        json=payload,allow_redirects=False,timeout=(4,12))

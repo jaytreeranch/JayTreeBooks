@@ -515,3 +515,6 @@ The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTu
 
 ## R40 private free mail
 [Internal inbox acceptance and release status](handoffs/2026-12-15-vault-r40.md).
+
+## R41 package and Cloudflare local acceptance
+[Release status](handoffs/2026-12-15-vault-r41.md). No public deployment.

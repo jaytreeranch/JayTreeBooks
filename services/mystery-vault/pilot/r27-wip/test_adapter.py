@@ -59,3 +59,31 @@ class Adapter(unittest.TestCase):
             (root/(key+'.dpapi')).write_bytes(b'changed')
             with self.assertRaises(ValueError):
                 free_stock(rows,root)
+
+    def test_host_readiness_rejects_mismatched_stock(self):
+        from runtime_host import run
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        import base64
+        def enc(n):
+            return base64.urlsafe_b64encode(n.to_bytes((n.bit_length()+7)//8,'big')).decode().rstrip('=')
+        k=rsa.generate_private_key(public_exponent=65537,key_size=3072)
+        numbers=k.public_key().public_numbers()
+        host=Mock()
+        host.journal=':memory:'
+        host.exclusive_lease.side_effect=nullcontext
+        host.story.read_bytes.return_value=b'test'
+        host.manifest.read_text.return_value='[]'
+        host.load_private_key.return_value=k
+        host.transport_ready.return_value=True
+        rows=[dict(id=str(i),journal_hash=str(i)) for i in range(10)]
+        data={'stock':rows,'campaign':'MV-20261213','origin':'https://jaytree-mystery-vault.jaytreebooks.workers.dev',
+              'publicKey':json.dumps({'kty':'RSA','n':enc(numbers.n),'e':enc(numbers.e)})}
+        api=Mock(return_value=data)
+        def check(db,call,build,send,ready,stop,report):
+            self.assertTrue(ready())
+            data['stock']=rows[:-1]
+            with self.assertRaises(ValueError):
+                ready()
+        with patch('runtime_host.serve',check),patch('runtime_host.transport_api',return_value=api),patch('runtime_host.STORY',hashlib.sha256(b'test').hexdigest()),patch('runtime_host.free_stock',return_value={r['id']:r for r in rows}):
+            run(host,Mock(),Mock())

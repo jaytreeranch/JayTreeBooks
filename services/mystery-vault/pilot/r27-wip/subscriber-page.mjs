@@ -16,14 +16,14 @@ export function page(form,rules){
   <form id="entry" hidden><label for="email">2. Enter the same email address</label>
   <input id="email" type="email" required autocomplete="email" maxlength="150">
   <label class="sound"><input id="consent" type="checkbox" required>I subscribed to JayTree Case Files and want to receive the newsletter.</label>
-  <label class="sound"><input id="eligible" type="checkbox" required>I meet the <a href="${rules}" target="_blank" rel="noopener">eligibility rules</a>.</label>
+  <label class="sound"><input id="eligible" type="checkbox" required>I am 18 or older, participation is permitted where I live, and I accept the <a href="${rules}" target="_blank" rel="noopener">eligibility rules</a>.</label>
   <button id="request" type="submit">EMAIL MY VAULT CODE</button></form>
   <form id="verify" hidden><label for="proof">3. Paste your Vault code from the second email</label>
   <input id="proof" type="text" required autocomplete="one-time-code" pattern="[a-f0-9]{64}" maxlength="64"><button>VERIFY EMAIL</button></form>
   <label id="again" hidden>Confirm your subscriber email<input id="repeat" type="email" maxlength="150" required></label></div>`);
  return h.replace('JayTree Mystery Vault - R9A Private Review','JayTree Books | Mystery Vault').replace('One eligible JayTree audiobook, free.','Second Draft, narrated by Vivian Arlow, free.')
   .replace('Newsletter consent is optional. One entry per eligible reader. Full terms must be available before entries open.',
-  'One entry per eligible subscriber. Discount codes are reusable and shareable. Free audiobook codes are emailed and work once. All coupons apply to Second Draft only. Wheel sections are equal in size. Odds are listed above.')
+  'Open worldwide to adults 18+ where permitted. One entry per eligible subscriber. Discount codes are reusable and shareable. Free audiobook codes are emailed and work once. All coupons apply to Second Draft only. Wheel sections are equal in size. Odds are listed above.')
   .replace('</style>','[hidden]{display:none!important} #steps{display:grid;gap:12px} #steps input:not([type=checkbox]){width:100%;padding:10px} #steps a{text-decoration:underline} #coupon-panel{display:grid;gap:12px;text-align:center;padding:16px} #coupon-panel strong{font:700 22px monospace;color:#ffdb93;user-select:all} #coupon-panel a{color:#ffdb93;text-decoration:underline}</style>');
 }
 let client=replace(js,/const levels=.*;/,`const levels=[{id:'ten',label:'10% off',weight:59},{id:'fifteen',label:'15% off',weight:20},{id:'twenty',label:'20% off',weight:12},{id:'twentyfive',label:'25% off',weight:7},{id:'audiobook',label:'Free audiobook',weight:2}];`);

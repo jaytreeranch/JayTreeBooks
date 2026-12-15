@@ -36,10 +36,35 @@ export function publicResult(row){
 }
 const inStock="EXISTS(SELECT 1 FROM r27_stock s WHERE s.scope='live' AND s.tier='audiobook' AND s.product='GejHn' AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id))";
 async function ready(db){return (await db.prepare('SELECT '+inStock+' AS ok').first()).ok===1}
-async function body(req){check(req.method==='POST'&&req.headers.get('Content-Type')?.split(';')[0]==='application/json','METHOD');const len=Number(req.headers.get('Content-Length')||0);check(len>0&&len<=2048,'LENGTH');const b=await req.json();check(b&&typeof b==='object'&&!Array.isArray(b),'BODY');return b}
+async function body(req){
+ check(req.method==='POST'&&req.headers.get('Content-Type')?.split(';')[0]==='application/json','METHOD');
+ const declared=req.headers.get('Content-Length');
+ check(req.body&&(declared===null||(/^[0-9]+$/.test(declared)&&Number(declared)<=2048)),'LENGTH');
+ const reader=req.body.getReader(),data=new Uint8Array(2048);
+ let n=0;
+ try{
+  for(;;){
+   const {value,done}=await reader.read();
+   if(done)break;
+   if(n+value.length>data.length){await reader.cancel();check(false,'LENGTH')}
+   data.set(value,n);n+=value.length;
+  }
+ }finally{reader.releaseLock()}
+ check(n>0&&(declared===null||Number(declared)===n),'LENGTH');
+ let b;
+ try{b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,n)))}catch{check(false,'BODY')}
+ check(b&&typeof b==='object'&&!Array.isArray(b),'BODY');
+ return b;
+}
 async function worker(request,env,path){
  if(!await auth(request.headers.get('Authorization'),env.R27_WORKER_HASH,env.R27_WORKER_EXPIRES))return resp({error:'NOT_FOUND'},404);
  const db=env.VAULT_DB,t=now(),b=await body(request);
+ if(path==='/pilot-worker/readiness'){
+  check(Object.keys(b).length===0,'BODY');
+  const {results}=await db.prepare("SELECT id,journal_hash FROM r27_stock WHERE scope='live' AND tier='audiobook' AND product='GejHn' ORDER BY id LIMIT 11").all();
+  const key=JSON.parse(env.R27_PUBLIC_KEY);
+  return resp({campaign,origin:env.MV_ORIGIN,publicKey:JSON.stringify({kty:key.kty,n:key.n,e:key.e}),stock:results});
+ }
  if(path==='/pilot-worker/heartbeat'){check(Object.keys(b).length===0,'BODY');await db.prepare('UPDATE r27_gate SET heartbeat=? WHERE id=1').bind(t).run();return resp({ok:true})}
  if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' AND (kind='reward' OR EXISTS(SELECT 1 FROM r27_entries e WHERE e.id=r27_outbox.identity AND e.confirmed=0 AND e.expires>unixepoch())) ORDER BY created,id LIMIT 1) AND state='pending' RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
  if(path==='/pilot-worker/reconcile'){check(Object.keys(b).length===0,'BODY');const rows=await db.prepare("SELECT id FROM r27_outbox WHERE state='sending' ORDER BY id").all();return resp({jobs:await Promise.all(rows.results.map(x=>db.prepare(details).bind(x.id).first()))})}
@@ -62,7 +87,7 @@ export async function pilot(request,env){
  try{
   const db=env.VAULT_DB,path=new URL(request.url).pathname,t=now();
   if(path.startsWith('/pilot-worker/'))return await worker(request,env,path);
-  const qa=await auth(request.headers.get('X-Pilot-Test'),env.R27_QA_HASH,env.R27_QA_EXPIRES),scope=qa?'qa':'live',g=await gate(db);
+  check(!request.headers.has('X-Pilot-Test'),'CLOSED');const scope='live',g=await gate(db);
   check(g,'GATE');const s=await session(request,env,scope),sid=await sha(s.sid);
   const e=await db.prepare('SELECT id,scope,consent,confirmed,expires,proof_hash,created FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
   if(e?.confirmed && e.created+86400<=t && !await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()){
@@ -71,15 +96,14 @@ export async function pilot(request,env){
   const stockReady=configured(env)&&(await ready(db)||Boolean(e?.confirmed&&await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()));
   if(path==='/api/mystery-vault/status'&&request.method==='GET')return await status(db,g,s,e,scope,stockReady);
   check(g.heartbeat>=t-45,'WORKER_OFFLINE');
-  check(qa?g.open===0:g.open===1&&g.rules_ready===1&&g.uncertain===0&&stockReady,'CLOSED');
+  check(g.open===1&&g.rules_ready===1&&g.uncertain===0&&stockReady,'CLOSED');
   check(!s.cookie&&equal(request.headers.get('X-Vault-CSRF'),s.csrf)&&request.headers.get('Origin')===new URL(request.url).origin,'SESSION');
   const b=await body(request);
   if(path==='/api/mystery-vault/entry'){
-   check(qa||b.marketingConsent===true,'CONSENT_REQUIRED');
+   check(b.marketingConsent===true,'CONSENT_REQUIRED');
    check((!e||(!e.confirmed&&e.expires<=t))&&typeof b.marketingConsent==='boolean'&&b.eligible===true&&typeof b.email==='string','ENTRY');
    const email=b.email.trim().toLowerCase();
    check(email.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email),'EMAIL');
-   if(qa)check(/^jaytreebooks\+vault-r27-(story|ten|fifteen|twenty|twentyfive|dossier|audiobook)@gmail\.com$/.test(email),'QA_ADDRESS');
    const id=await mac(env,'identity:'+scope+':'+email),proof=token(),ph=await mac(env,'proof:'+proof);
    const enc=await seal(env,{email,identity:id}),challenge=await seal(env,{email,proof,expires:t+900});
    const ip=await mac(env,'ip:'+scope+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
@@ -92,13 +116,13 @@ export async function pilot(request,env){
       AND (SELECT count(*) FROM r38_reserved WHERE scope=?)<?
       AND (SELECT count(*) FROM r38_reserved WHERE scope=? AND ip_hash=? AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=r38_reserved.id))<3
       AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE identity=? AND (state IN ('sending','uncertain') OR (state='sent' AND receipt IS NULL)))
-      AND (SELECT count(*) FROM r27_outbox WHERE identity=? AND kind='confirmation' AND state='sent')<3`)
-      .bind(ph,challenge,t+900,t,sid,ip,id,scope,b.marketingConsent?1:0,id,scope,qa?7:Number.MAX_SAFE_INTEGER,scope,ip,id,id).run();
-    check(refreshed.meta.changes===1,'ENTRY_UNAVAILABLE');
+      AND (SELECT count(*) FROM r27_outbox WHERE identity=? AND kind='confirmation' AND state='sent')<3 RETURNING id`)
+      .bind(ph,challenge,t+900,t,sid,ip,id,scope,b.marketingConsent?1:0,id,scope,Number.MAX_SAFE_INTEGER,scope,ip,id,id).first();
+    check(refreshed?.id===id,'ENTRY_UNAVAILABLE');
     return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'});
    }
-   const r=await db.prepare("INSERT INTO r27_entries(id,scope,sid,ip_hash,consent,email_cipher,proof_hash,proof_cipher,expires,created) SELECT ?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM r38_reserved WHERE scope=?)<? AND (?='qa' OR ((SELECT open FROM r27_gate WHERE id=1)=1 AND (SELECT count(*) FROM r38_reserved WHERE scope='live' AND ip_hash=? AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=r38_reserved.id))<3)) ON CONFLICT DO NOTHING").bind(id,scope,sid,ip,b.marketingConsent?1:0,enc,ph,challenge,t+900,t,scope,qa?7:Number.MAX_SAFE_INTEGER,scope,ip).run();
-   check(r.meta.changes===1,'ENTRY_UNAVAILABLE');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'})
+   const r=await db.prepare("INSERT INTO r27_entries(id,scope,sid,ip_hash,consent,email_cipher,proof_hash,proof_cipher,expires,created) SELECT ?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM r38_reserved WHERE scope=?)<? AND (?='qa' OR ((SELECT open FROM r27_gate WHERE id=1)=1 AND (SELECT count(*) FROM r38_reserved WHERE scope='live' AND ip_hash=? AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=r38_reserved.id))<3)) ON CONFLICT DO NOTHING RETURNING id").bind(id,scope,sid,ip,b.marketingConsent?1:0,enc,ph,challenge,t+900,t,scope,Number.MAX_SAFE_INTEGER,scope,ip).first();
+   check(r?.id===id,'ENTRY_UNAVAILABLE');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'})
   }
   if(path==='/api/mystery-vault/confirm'){
    check(e&&valid(b.proof)&&e.expires>t&&!e.confirmed,'PROOF');
@@ -106,13 +130,13 @@ export async function pilot(request,env){
    check(r.meta.changes===1,'PROOF');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'confirmed'})
   }
   if(path==='/api/mystery-vault/spin'){
-   check(e?.confirmed===1,'CONFIRMATION_REQUIRED');if(!qa){
+   check(e?.confirmed===1,'CONFIRMATION_REQUIRED');{
     check(Object.keys(b).length===1&&typeof b.email==='string','BODY');
     const prior=await db.prepare("SELECT a.tier,o.state FROM r27_awards a LEFT JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();
     if(prior)return resp(publicResult(prior));
     await subscriber(env,e,b.email);
    }
-   const d=qa&&Number.isInteger(b.fixtureDraw)&&b.fixtureDraw>=0&&b.fixtureDraw<100?b.fixtureDraw:draw(),tier=qa?pick(d):couponTier(d);
+   const tier=couponTier(draw());
    await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN (?='live' AND ?!='audiobook') OR ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND heartbeat>=? AND "+inStock+" AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
    const a=await db.prepare("SELECT a.tier,o.state FROM r27_awards a LEFT JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();check(a,'AWARD');
    return resp(publicResult(a))

@@ -9,7 +9,7 @@ async function get(path,params,key,fetcher){
  const u=new URL(path,base);
  for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
  let r;
- try{r=await fetcher(u.href,{method:'GET',headers:{'X-Kit-Api-Key':key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store'})}catch{fail('KIT_UNAVAILABLE')}
+ try{r=await fetcher(u.href,{method:'GET',headers:{'X-Kit-Api-Key':key,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(10000),cache:'no-store'})}catch{fail('KIT_UNAVAILABLE')}
  if(!r.ok)fail('KIT_HTTP_'+r.status);
  try{return await r.json()}catch{fail('KIT_INVALID_JSON')}
 }
@@ -41,12 +41,4 @@ export async function verifyMembership({key,formId,formName,formUrl,verifiedEmai
  if(members.length!==1||members[0].state!=='active')return {verified:false,reason:'NOT_ACTIVE_IN_FORM'};
  // No recipient address, API key, subscriber ID or form responses in returned/logged proof.
  return {verified:true,reason:'ACTIVE_FORM_MEMBERSHIP',checkedAt:new Date().toISOString()};
-}
-// Explicit internal acceptance preflight only. No production issuance.
-if(globalThis.process?.argv?.includes('--internal-preflight')){
- try{
-  const r=await verifyMembership({key:process.env.MV_KIT_API_KEY,formId:process.env.MV_KIT_FORM_ID,formName:'JayTree Mystery Vault - Private QA',verifiedEmail:'jaytreebooks+vaultqa20261213@gmail.com',proofVerified:true});
-  console.log(JSON.stringify({mode:'read_only_internal',...r,releaseAuthorized:false}));
-  if(!r.verified)process.exitCode=1;
- }catch(e){console.log(JSON.stringify({mode:'read_only_internal',status:'BLOCKED',reason:/^[A-Z_0-9]+$/.test(e.message)?e.message:'KIT_UNAVAILABLE',releaseAuthorized:false}));process.exitCode=1;}
 }

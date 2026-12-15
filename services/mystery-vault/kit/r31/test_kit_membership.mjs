@@ -8,7 +8,7 @@ function fixture(opts={}){
  const calls=[];
  const fetcher=async(url,req)=>{
   const u=new URL(url);calls.push(u.pathname);
-  assert.equal(u.origin,'https://api.kit.com');assert.equal(req.method,'GET');assert.equal(req.redirect,'error');assert.equal(req.headers['X-Kit-Api-Key'],'fixture-only');
+  assert.equal(u.origin,'https://api.kit.com');assert.equal(req.method,'GET');assert.equal(req.redirect,'manual');assert.equal(req.headers['X-Kit-Api-Key'],'fixture-only');
   if(opts.network)throw Error('fixture offline');
   if(opts.http)return {ok:false,status:401};
   if(opts.badSchema)return {ok:true,json:async()=>({})};
