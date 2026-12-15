@@ -1,3 +1,6 @@
+## 2026-12-15: R27 WIP pilot and website preview entry
+[Handoff](handoffs/2026-12-15-mystery-vault-pilot-r27-wip.md). Production pilot schema/module staged, provisioning blocked by tool safety check; readback R26 unchanged, no stock imported and no worker activation. Closed preview entry committed on main 3c94923b2ed4e0e9b3442786727595c7492fd4e9; initial HTTP 404, publish unverified. No customer launch. Do not bypass tool restriction. 50 verified unused coupons remain protected.
+
 ## 2026-12-15: R26 customer proof and real stock
 [Handoff](handoffs/2026-12-15-mystery-vault-customer-proof-r26.md). Real encrypted customer-proof acceptance and story delivery passed; 50 unique seller-verified unused single-use codes in protected local journals, not imported. Public closed, production admission/worker/rules and release acceptance pending.
 
