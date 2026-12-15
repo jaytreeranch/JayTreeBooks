@@ -509,3 +509,6 @@ The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTu
 
 ## R38 verified Kit signup and private release candidate
 [Read deployment status](handoffs/2026-12-15-vault-r38.md). No public spinner.
+
+## R39 hybrid rewards
+[Live discount verification and private spinner](handoffs/2026-12-15-vault-r39.md).

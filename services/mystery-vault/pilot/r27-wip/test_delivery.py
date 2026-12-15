@@ -19,6 +19,10 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 make()
             with patch.object(d,'STORY',d.hashlib.sha256(bundle).hexdigest()):
+                if pct!=100:
+                    with self.assertRaises(ValueError):
+                        make()
+                    continue
                 m=make()
                 self.assertEqual(next(m.iter_attachments()).get_payload(decode=True),bundle)
                 self.assertIn('FAKE-ONLY',m.get_body().get_content())

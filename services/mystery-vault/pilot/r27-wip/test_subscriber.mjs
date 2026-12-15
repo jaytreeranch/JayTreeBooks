@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {route as pilot} from './router.mjs';
 import {couponTier} from './pilot.mjs';
 
-test('all 100 draws require coupon stock',()=>{
+test('all 100 draws match five advertised odds',()=>{
  const counts={};
  for(let n=0;n<100;n++){const tier=couponTier(n);counts[tier]=(counts[tier]||0)+1}
  assert.deepEqual(counts,{ten:59,fifteen:20,twenty:12,twentyfive:7,audiobook:2});
@@ -58,9 +58,9 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal(allowed.headers.get('access-control-allow-origin'),'https://www.jaytreebooks.com');
  assert.equal((await allowed.json()).live,true);
  assert.equal((await health('https://other.invalid')).headers.get('access-control-allow-origin'),null);
- db.exec("DELETE FROM r27_stock WHERE id='ten0'");
+ db.exec("DELETE FROM r27_stock WHERE tier='audiobook'");
  assert.equal((await (await health('https://www.jaytreebooks.com')).json()).open,false);
- db.prepare("INSERT INTO r27_stock VALUES('ten0','live','ten','GejHn',?)").run('a'.repeat(64));
+ db.prepare("INSERT INTO r27_stock VALUES('audiobook0','live','audiobook','GejHn',?)").run('a'.repeat(64));
  const home=await view('/');
  assert.equal(home.status,200);
  assert.match(await home.text(),/https:\/\/fixture.kit.com\/abcd/);
@@ -121,8 +121,10 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  const result=await call('spin',{email});
  assert.equal(result.recorded,true);
  assert.deepEqual(await call('spin',{email}),result);
- assert.equal(db.prepare('SELECT count(stock_id) n FROM r27_awards').get().n,1);
- assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,1);
+ const winsFree=Number(result.outcome==='audiobook');
+ assert.equal(db.prepare('SELECT count(stock_id) n FROM r27_awards').get().n,winsFree);
+ assert.equal('code' in result,!winsFree);
+ assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,winsFree);
  db.exec('UPDATE r27_entries SET created=0,expires=0');
  assert.equal(db.prepare('SELECT count(*) n FROM r38_reserved').get().n,1);
  assert.equal((await call('status')).state,'awarded');
@@ -131,7 +133,7 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await call('spin',{email})).error,'WORKER_OFFLINE');
 });
 
-import {validateStock} from './stock.mjs';
+import {validateStock,freeInventory} from './stock.mjs';
 import {createHash} from 'node:crypto';
 test('inventory rejects substitutions, duplicate, changed and missing files',()=>{
  const rows=[10,15,20,25,100].flatMap(percent=>Array.from({length:10},(_,i)=>{
@@ -142,9 +144,41 @@ test('inventory rejects substitutions, duplicate, changed and missing files',()=
  const read=name=>Buffer.from(name);
  const stock=validateStock(rows,read);
  assert.equal(stock.length,50);
+ assert.equal(freeInventory(rows,read).length,10);
+ assert.ok(freeInventory(rows,read).every(x=>x.tier==='audiobook'));
  assert.equal(JSON.stringify(stock).includes('hidden'),false);
  for(const change of [{product:'other'},rows[1],{percent:15},{uses:2},{verifiedUnused:false},{id:'../bad'}])
   assert.throws(()=>validateStock([{...rows[0],...change},...rows.slice(1)],read),/SCOPE/);
  assert.throws(()=>validateStock(rows.slice(1),read),/COUNT/);
  assert.throws(()=>validateStock(rows,()=>Buffer.from('changed')),/JOURNAL/);
+});
+import {publicResult} from './pilot.mjs';
+test('100 percentage awards never reserve a coupon; free codes stay unique and private',t=>{
+ const db=new DatabaseSync(':memory:');
+ t.after(()=>db.close());
+ for(const sql of JSON.parse(readFileSync(new URL('schema.json',import.meta.url))))db.exec(sql);
+ const enter=db.prepare("INSERT INTO r27_entries VALUES(?,'live',?,'ip',1,'sealed','proof','cipher',unixepoch()+900,1,unixepoch())");
+ const award=db.prepare("INSERT INTO r27_awards VALUES(?,'live',?,?,unixepoch())");
+ const tiers=['ten','fifteen','twenty','twentyfive'];
+ for(let n=0;n<102;n++){
+  const id='id'+n;
+  enter.run(id,'session'+n);
+  if(n<100){
+   const tier=tiers[n%4];
+   award.run(id,tier,null);
+   assert.equal(publicResult({tier}).code,'JTREAD'+[10,15,20,25][n%4]);
+  }
+ }
+ assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,0);
+ db.exec("INSERT INTO r27_stock VALUES('private1','live','audiobook','GejHn','hash'),('private2','live','audiobook','GejHn','hash2')");
+ award.run('id100','audiobook','private1');
+ assert.throws(()=>award.run('id100','audiobook','private2'));
+ assert.throws(()=>award.run('id101','audiobook','private1'));
+ assert.throws(()=>award.run('id101','audiobook',null));
+ assert.throws(()=>award.run('id101','ten','private2'));
+ award.run('id101','audiobook','private2');
+ assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,2);
+ const view=publicResult({tier:'audiobook',stock_id:'private1',code:'hidden',state:'sent'});
+ assert.equal(view.delivery,'sent');
+ assert.ok(!('code' in view)&&!('stock_id' in view));
 });

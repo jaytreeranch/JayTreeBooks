@@ -20,8 +20,13 @@ export function validateStock(rows,readJournal){
   return {id,scope:'live',tier:tiers.get(percent),product,journal_hash:digest};
  });
 }
+export function freeInventory(rows,readJournal){
+ const awards=validateStock(rows,readJournal).filter(item=>item.tier==='audiobook');
+ if(awards.length!==10)throw Error('FREE_STOCK');
+ return awards;
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const rows=JSON.parse(readFileSync(process.argv[2],'utf8').replace(/^\uFEFF/,''));
- const stock=validateStock(rows,name=>readFileSync(join(process.argv[3],name)));
- console.log(JSON.stringify({verifiedJournals:stock.length,tiers:new Set(stock.map(x=>x.tier)).size,imported:0}));
+ const stock=freeInventory(rows,name=>readFileSync(join(process.argv[3],name)));
+ console.log(JSON.stringify({verifiedJournals:rows.length,privateAwardStock:stock.length,tiers:new Set(stock.map(x=>x.tier)).size,imported:0}));
 }

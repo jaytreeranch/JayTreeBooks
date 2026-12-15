@@ -31,7 +31,8 @@ for(const outcome of ['closed','ten','fifteen','twenty','twentyfive','audiobook'
  if(action==='confirm'&&body.proof!=='a'.repeat(64))throw Error();
  if(action==='spin'){
  if(body.email!=='test@example.invalid'||Object.keys(body).length!==1)throw Error();
- return Response.json({...base,outcome:expected,recorded:true,delivery:'pending',storyIncluded:true});
+ const pct={ten:10,fifteen:15,twenty:20,twentyfive:25}[expected];
+ return Response.json({...base,outcome:expected,recorded:true,storyIncluded:true,...(pct?{delivery:'display',code:'JTREAD'+pct}:{delivery:'pending'})});
  }
  return Response.json({...base,state:{status:'new',entry:'pending',confirm:'confirmed'}[action]})
  };
@@ -43,7 +44,7 @@ for(const outcome of ['closed','ten','fifteen','twenty','twentyfive','audiobook'
  entry.requestSubmit();
  setTimeout(()=>{$('proof').value='a'.repeat(64);$('verify').requestSubmit();
  setTimeout(()=>{motion.checked=true;btn.click();btn.click();
- setTimeout(()=>{if(wheel.dataset.outcome===expected&&calls.join(',')==='status,entry,confirm,spin'&&btn.disabled)document.body.dataset.pass='yes'},100)
+ setTimeout(()=>{if((expected==='audiobook'?(!$('coupon-panel')&&detail.textContent.includes('single-use')):$('coupon-panel')?.textContent.includes('JTREAD'))&&wheel.dataset.outcome===expected&&calls.join(',')==='status,entry,confirm,spin'&&btn.disabled)document.body.dataset.pass='yes'},100)
  },100)},100)},100);
  `;
  const file=join(dir,'index.html');

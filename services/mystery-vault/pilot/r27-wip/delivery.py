@@ -34,7 +34,8 @@ def compose(job, payload, inventory, resolve, bundle, sender):
     else:
         require(job['id']=='reward:'+job['identity'] and set(payload)=={'email'})
         require(hashlib.sha256(bundle).hexdigest()==STORY)
-        pct=TIERS[job['tier']]
+        require(job['tier']=='audiobook')
+        pct=100
         stock=job['stock_id']
         require(re.fullmatch(f'tier-{pct}-0(?:0[1-9]|10)',stock))
         row=inventory[stock]
@@ -47,7 +48,7 @@ def compose(job, payload, inventory, resolve, bundle, sender):
         m['Subject']='Your Mystery Vault reward and The Last Checkout'
         m.set_content(f'You won {reward} the Second Draft audiobook, narrated by Vivian Arlow.\n\n'
                       'Visit https://payhip.com/b/GejHn and enter your single-use coupon at checkout.\n\n'
-                      +code+'\n\nCheck the total before ordering. The attached ZIP contains The Last Checkout in PDF and EPUB.')
+                      +code+'\n\nThis private code works once. Do not share it. Check that your total is zero before ordering. The attached ZIP contains The Last Checkout in PDF and EPUB.')
         m.add_attachment(bundle,maintype='application',subtype='zip',filename='The-Last-Checkout.zip')
     return m
 

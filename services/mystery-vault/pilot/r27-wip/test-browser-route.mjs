@@ -81,5 +81,5 @@ const drawOnce=setInterval(()=>{
   ['--headless','--no-first-run','--disable-background-networking','--user-data-dir='+dir,'--virtual-time-budget=6000','--dump-dom',local+'/'],{timeout:18000});
  assert.ok(out.stdout.includes('data-state="complete"'),paths.join(','));
  assert.equal(db.prepare('SELECT count(*) AS n FROM r27_awards').get().n,1);
- assert.equal(db.prepare("SELECT count(*) AS n FROM r27_outbox WHERE kind='reward'").get().n,1);
+ assert.equal(db.prepare("SELECT count(*) AS n FROM r27_outbox WHERE kind='reward'").get().n,Number(db.prepare('SELECT tier FROM r27_awards').get().tier==='audiobook'));
 });
