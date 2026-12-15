@@ -1,3 +1,6 @@
+## 2026-12-15: R25 automatic cloud-to-Gmail dispatch
+[Handoff](handoffs/2026-12-15-mystery-vault-dispatcher-r25.md). Live Worker/D1 automatic bounded dispatch claimed two existing fixture rewards, delivered 2/2 emails, verified exact inbox receipts and settled 2/2 D1 records; repeat sends zero. Public gate remains closed, unauthorized endpoints denied. No new real codes or customer data. Continuous production dispatcher, identity/proof, protected stock and final acceptance pending. No paid service.
+
 ## 2026-12-14: R24 authenticated live email acceptance
 [Handoff](handoffs/2026-12-14-mystery-vault-live-mail-r24.md). Owner Gmail enrollment verified; seven internal reward emails and five actual reserved-code emails accepted and received. Exact attachment hashes, real code equality and product links verified by read-only inbox checks; no orders or redemption. No remaining Gmail authentication blocker. Cloud public gate remains closed; unattended dispatcher and live production identity/stock/independent release acceptance pending. No expense.
 
