@@ -56,12 +56,15 @@
     const go=make("a","Subscribe & spin");
     go.href=origin+"/mystery-vault.html";
     go.rel="noreferrer";
+    const rules=make("a","Eligibility and prize rules");
+    rules.href="/mystery-vault-rules.html";
+    rules.style.cssText="background:none;color:inherit;text-decoration:underline;font-size:14px";
     const close=make("button","Close");
     close.type="button";
     close.onclick=()=>dialog.close();
     dialog.append(title,dial,make("p","Join the JayTree Case Files newsletter for The Last Checkout and a chance to win the Second Draft audiobook free."),
       make("small","Second Draft discounts and odds: 10% off (59%), 15% (20%), 20% (12%), 25% (7%), free (2%)."),
-      go,make("small","Confirm your email to spin. One entry per eligible subscriber. No purchase required."),close);
+      go,rules,make("small","Worldwide, 18+ where permitted. Confirm your email to spin. One entry per eligible subscriber. No purchase required."),close);
     const open=make("button",audio?"Spin to Win · Second Draft audiobook":"Mystery Vault");
     open.id="jt-r-open";
     open.type="button";

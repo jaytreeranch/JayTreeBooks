@@ -470,3 +470,6 @@ Verified November8 from GE78: direct HTTPS HTTP200, zero redirects, 20,768,108 b
 The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTube, X, Bluesky and Threads; Instagram media container 17912531781590536 failed with Meta processing error 2207077 BEFORE publishing. Original approved and already-hosted vertical file remains byte-identical. Created one delivery-only variant by stream-copying all 653 H264 source video frames bit-for-bit while encoding existing scored stereo AAC to Instagram-appropriate 128 kbps. The owner-approved soundtrack, visuals, captions and ending are otherwise preserved. Exact derivative delivery: media/delivery/upcoming-novels-native-scored-20261113-instagram-aac128.mp4, SHA256 22f433fcd795d4f27ceb585f2a6cf7b22a4bac1036be76656ccB4AA40FD4EC4B (26,601,198 bytes); source V6 master SHA a599f891dc2912b62ab036234631ec2e5428cdb3c19d42a3ee292f28413e3446. Verify new Pages 200/no redirect and full remote SHA BEFORE a targeted Instagram-only retry. Do not repost the already-successful six destinations.
 ## R38 verified Kit signup and private release candidate
 [Read deployment status](handoffs/2026-12-15-vault-r38.md). No public spinner.
+
+## R41 package and Cloudflare local acceptance
+[Release status](handoffs/2026-12-15-vault-r41.md). No public deployment.
