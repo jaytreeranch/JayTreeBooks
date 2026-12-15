@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS r25_dispatch_scope(id TEXT PRIMARY KEY REFERENCES r20_outbox(id)); -- seed only after verifying exact pending fixture scope
