@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {pilot,couponTier} from './pilot.mjs';
+import {route as pilot} from './router.mjs';
+import {couponTier} from './pilot.mjs';
 
 test('all 100 draws require coupon stock',()=>{
  const counts={};
@@ -23,6 +24,13 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  const pair=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
  env.R27_PUBLIC_KEY=JSON.stringify(await crypto.subtle.exportKey('jwk',pair.publicKey));
  const origin='https://example.invalid',email='reader@example.invalid';
+ const workerToken='b'.repeat(64);
+ env.R27_WORKER_HASH=createHash('sha256').update(workerToken).digest('hex');
+ env.R27_WORKER_EXPIRES=Math.floor(Date.now()/1000)+60;
+ Object.assign(env,{MV_ORIGIN:origin,MV_KIT_FORM_URL:'https://fixture.kit.com/abcd',MV_RULES_URL:'https://www.jaytreebooks.com/rules.html'});
+ const view=(path,patch={})=>pilot(new Request(origin+path),{...env,...patch});
+ assert.equal((await view('/')).status,503);
+ assert.equal((await (await view('/health')).json()).open,false);
  let cookie='',csrf='';
  async function call(path,data){
   const body=JSON.stringify(data);
@@ -34,9 +42,20 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  for(const tier of ['ten','fifteen','twenty','twentyfive','audiobook'])
   for(let i=0;i<10;i++)db.prepare("INSERT INTO r27_stock VALUES(?,'live',?,'GejHn',?)").run(tier+i,tier,'a'.repeat(64));
  db.exec('UPDATE r27_gate SET open=1,rules_ready=1,heartbeat=unixepoch()');
- assert.equal((await call('status')).open,false);
- Object.assign(env,{MV_KIT_API_KEY:'fixture',MV_KIT_FORM_ID:'123',MV_KIT_FORM_NAME:'Test'});
+
+ Object.assign(env,{MV_KIT_API_KEY:'fixture',MV_KIT_FORM_ID:'123',MV_KIT_FORM_NAME:'Subscriber Rewards'});
  assert.equal((await call('status')).open,true);
+ for(const patch of [{MV_KIT_FORM_NAME:'Private QA'},{MV_ORIGIN:'https://other.invalid'},{R27_WORKER_EXPIRES:1},{MV_KIT_FORM_URL:''},{MV_RULES_URL:''},{MV_KIT_API_KEY:''}]){
+  assert.equal((await view('/',patch)).status,503);
+  assert.equal((await view('/api/mystery-vault/status',patch)).status,503);
+ }
+ assert.deepEqual(await (await view('/health')).json(),{open:true,fulfillmentReady:true,rulesReady:true});
+ const home=await view('/');
+ assert.equal(home.status,200);
+ assert.match(await home.text(),/https:\/\/fixture.kit.com\/abcd/);
+ assert.equal(home.headers.get('cache-control'),'no-store');
+ assert.equal((await view('/mystery-vault.js')).status,200);
+ assert.equal((await view('/api/mystery-vault/spin')).status,503);
  assert.equal((await call('entry',{email,marketingConsent:false,eligible:true})).error,'CONSENT_REQUIRED');
  assert.equal((await call('entry',{email,marketingConsent:true,eligible:true})).state,'pending');
  assert.equal((await call('spin',{email})).error,'CONFIRMATION_REQUIRED');
@@ -44,9 +63,6 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  const old=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(stale.sealed,'base64'))));
  db.exec('UPDATE r27_entries SET expires=0');
  assert.equal((await call('status')).state,'expired');
- const workerToken='b'.repeat(64);
- env.R27_WORKER_HASH=createHash('sha256').update(workerToken).digest('hex');
- env.R27_WORKER_EXPIRES=Math.floor(Date.now()/1000)+60;
  async function claim(){
   const response=await pilot(new Request(origin+'/pilot-worker/claim',{method:'POST',body:'{}',
    headers:{Authorization:'Bearer '+workerToken,'Content-Type':'application/json','Content-Length':'2'}}),env);
@@ -71,12 +87,14 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await call('confirm',{proof})).state,'confirmed');
  assert.equal((await call('spin',{email:'other@example.invalid'})).error,'MAILBOX_MISMATCH');
  assert.equal((await call('spin',{email,fixtureDraw:99})).error,'BODY');
- let active=false;
+ let active=false,formUrl="https://fixture.kit.com/other";
  t.mock.method(globalThis,'fetch',async url=>{
   const member={email_address:email,id:42,state:'active'};
-  return Response.json({pagination:{has_next_page:false},forms:[{id:123,name:'Test',archived:false}],
+  return Response.json({pagination:{has_next_page:false},forms:[{id:123,name:'Subscriber Rewards',archived:false,embed_url:formUrl}],
    subscribers:!active&&url.includes('/forms/123/')?[]:[member]});
  });
+ assert.equal((await call('spin',{email})).error,'UNAVAILABLE');
+ formUrl=env.MV_KIT_FORM_URL;
  assert.equal((await call('spin',{email})).error,'SUBSCRIPTION_REQUIRED');
  assert.equal(db.prepare('SELECT count(*) n FROM r27_awards').get().n,0);
  active=true;

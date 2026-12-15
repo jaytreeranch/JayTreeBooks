@@ -503,3 +503,6 @@ The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTu
 
 ## R36 subscriber page
 [Private browser acceptance](handoffs/2026-12-15-vault-r36.md). No public change.
+
+## R37 subscriber routing
+[Local browser and router tests](handoffs/2026-12-15-vault-r37.md). No public release.

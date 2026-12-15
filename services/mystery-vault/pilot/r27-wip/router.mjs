@@ -1,0 +1,47 @@
+import {pilot} from './pilot.mjs';
+import {page,client} from './subscriber-page.mjs';
+
+const headers={
+ 'Cache-Control':'no-store',
+ 'Referrer-Policy':'no-referrer',
+ 'X-Content-Type-Options':'nosniff',
+ 'X-Robots-Tag':'noindex, nofollow',
+ 'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+};
+const closed=()=>new Response('Rewards unavailable',{status:503,headers});
+const json=body=>Response.json(body,{headers});
+const offline=()=>json({open:false,fulfillmentReady:false,rulesReady:false});
+const api='/api/mystery-vault/';
+const methods=new Map([['status','GET'],['entry','POST'],['confirm','POST'],['spin','POST']]);
+export async function route(request,env){
+ const url=new URL(request.url),path=url.pathname;
+ const health=path==='/health';
+ try{
+  if(url.protocol!=='https:'||url.origin!==env.MV_ORIGIN||url.search)return health?offline():closed();
+  if(path.startsWith('/pilot-worker/')){
+   if(request.method!=='POST')return closed();
+   return await pilot(request,env);
+  }
+  if(!env.VAULT_DB||!env.R27_ID_KEY||!env.R27_PUBLIC_KEY||!env.R27_WORKER_HASH||
+    !(Number(env.R27_WORKER_EXPIRES)>Date.now()/1000)||!env.MV_KIT_API_KEY?.trim()||
+    !/^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID)||!env.MV_KIT_FORM_NAME?.trim()||
+    /\b(?:qa|test|private)\b/i.test(env.MV_KIT_FORM_NAME)||request.headers.has('X-Pilot-Test'))
+    return health?offline():closed();
+  const html=page(env.MV_KIT_FORM_URL,env.MV_RULES_URL);
+  if(path.startsWith(api)){
+   if(methods.get(path.slice(api.length))!==request.method)return closed();
+   return await pilot(request,env);
+  }
+  if(request.method!=='GET')return closed();
+  if(!health&&!['/','/mystery-vault.html','/mystery-vault.js'].includes(path))
+   return new Response(null,{status:404,headers});
+  const s=await pilot(new Request(url.origin+api+'status',{headers:{cookie:health?'':request.headers.get('cookie')||''}}),env);
+  const state=await s.json();
+  if(!s.ok||state.open!==true||state.rulesReady!==true||state.fulfillmentReady!==true)return health?offline():closed();
+  if(health)return json({open:true,fulfillmentReady:true,rulesReady:true});
+  const script=path.endsWith('.js');
+  return new Response(script?client:html,{headers:{...headers,
+   'Content-Type':(script?'application/javascript':'text/html')+'; charset=utf-8'}});
+ }catch{return health?offline():closed()}
+}
+export default {fetch:route};

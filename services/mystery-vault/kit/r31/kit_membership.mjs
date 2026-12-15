@@ -26,14 +26,14 @@ async function scan(path,params,field,key,fetcher,match,maxPages=10){
  }
  fail('KIT_PAGE_LIMIT');
 }
-export async function verifyMembership({key,formId,formName,verifiedEmail,proofVerified},{fetcher=fetch}={}){
+export async function verifyMembership({key,formId,formName,formUrl,verifiedEmail,proofVerified},{fetcher=fetch}={}){
  if(proofVerified!==true||!email(verifiedEmail))fail('MAILBOX_PROOF_REQUIRED');
  if(typeof key!=='string'||!key.trim())fail('KIT_CREDENTIAL_NOT_ENROLLED');
  if(!id(formId)||typeof formName!=='string'||!formName.trim())fail('KIT_FORM_SCOPE_REQUIRED');
  const address=email(verifiedEmail);
  // Exact configured form, not a newsletter account-wide match.
  const forms=await scan('forms',{status:'active',per_page:'100'},'forms',key,fetcher,x=>String(x?.id)===formId);
- if(forms.length!==1||forms[0].name!==formName||forms[0].archived!==false)fail('KIT_FORM_SCOPE_MISMATCH');
+ if(forms.length!==1||forms[0].name!==formName||forms[0].archived!==false||(formUrl!==undefined&&forms[0].embed_url!==formUrl))fail('KIT_FORM_SCOPE_MISMATCH');
  const rows=await scan('subscribers',{status:'all',email_address:address,per_page:'100'},'subscribers',key,fetcher,x=>email(x?.email_address)===address);
  if(rows.length!==1||rows[0].state!=='active'||!id(String(rows[0].id)))return {verified:false,reason:'NOT_ACTIVE'};
  const subscriberId=String(rows[0].id);

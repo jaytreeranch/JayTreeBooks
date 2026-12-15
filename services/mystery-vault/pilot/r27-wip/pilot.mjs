@@ -9,7 +9,7 @@ async function subscriber(env,e,email){
  const address=email.trim().toLowerCase();
  check(equal(e.id,await mac(env,'identity:live:'+address)),'MAILBOX_MISMATCH');
  const result=await verifyMembership({key:env.MV_KIT_API_KEY,formId:env.MV_KIT_FORM_ID,
-  formName:env.MV_KIT_FORM_NAME,verifiedEmail:address,proofVerified:true});
+  formName:env.MV_KIT_FORM_NAME,formUrl:env.MV_KIT_FORM_URL,verifiedEmail:address,proofVerified:true});
  check(result.verified===true,'SUBSCRIPTION_REQUIRED');
 }
 // R27 bounded pilot; independent release gate defaults closed.
