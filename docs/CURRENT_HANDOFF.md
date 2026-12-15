@@ -1,3 +1,6 @@
+## 2026-12-15: R29 website preview and corrected loader
+[Handoff](handoffs/2026-12-15-mystery-vault-r29-site-popup.md). Direct preview page and module now live HTTP200. Android icon automation commit 43dbd63915960ccd3e3700310a5a7102942a9bf8 removed the PWA loader. Moved loader to shared cinematic navigation script, browser regression PASS, verified main commit 67fbd2b00977a2097aa02f2890e101c8c4c5ee9f. Initial post-commit public shared script still old; popup deployment pending live verification. Actual reward service R26 closed, 50 protected unused coupons not imported. No customer launch or new expense.
+
 ## 2026-12-15: R27 WIP pilot and website preview entry
 [Handoff](handoffs/2026-12-15-mystery-vault-pilot-r27-wip.md). Production pilot schema/module staged, provisioning blocked by tool safety check; readback R26 unchanged, no stock imported and no worker activation. Closed preview entry committed on main 3c94923b2ed4e0e9b3442786727595c7492fd4e9; initial HTTP 404, publish unverified. No customer launch. Do not bypass tool restriction. 50 verified unused coupons remain protected.
 
