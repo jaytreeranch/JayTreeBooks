@@ -62,4 +62,3 @@ client=replace(client,"api('spin',{})","api('spin',{email:($('again').hidden?$('
 client=replace(client,"if(running||session?.state!=='confirmed')return;","if(running||session?.state!=='confirmed'||(!$('again').hidden&&!$('repeat').reportValidity()))return;");
 client=replace(client,"session.state='awarded';","session.state='awarded';$('steps').hidden=true;$('email').value='';$('repeat').value='';");
 export {client};
-
