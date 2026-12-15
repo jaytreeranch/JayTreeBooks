@@ -50,6 +50,17 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
   assert.equal((await view('/api/mystery-vault/status',patch)).status,503);
  }
  assert.deepEqual(await (await view('/health')).json(),{open:true,fulfillmentReady:true,rulesReady:true});
+ const release={...env,MV_ORIGIN:'https://jaytree-mystery-vault.jaytreebooks.workers.dev',
+ MV_KIT_FORM_ID:'10338926',MV_KIT_FORM_URL:'https://jaytree-books.kit.com/9053222398',
+ MV_KIT_FORM_NAME:'JayTree Mystery Vault - Subscriber Rewards'};
+ const health=origin=>pilot(new Request(release.MV_ORIGIN+'/health',{headers:{origin}}),release);
+ const allowed=await health('https://www.jaytreebooks.com');
+ assert.equal(allowed.headers.get('access-control-allow-origin'),'https://www.jaytreebooks.com');
+ assert.equal((await allowed.json()).live,true);
+ assert.equal((await health('https://other.invalid')).headers.get('access-control-allow-origin'),null);
+ db.exec("DELETE FROM r27_stock WHERE id='ten0'");
+ assert.equal((await (await health('https://www.jaytreebooks.com')).json()).open,false);
+ db.prepare("INSERT INTO r27_stock VALUES('ten0','live','ten','GejHn',?)").run('a'.repeat(64));
  const home=await view('/');
  assert.equal(home.status,200);
  assert.match(await home.text(),/https:\/\/fixture.kit.com\/abcd/);
@@ -84,7 +95,16 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await claim()).sealed,row.sealed);
  assert.equal(await claim(),null);
  const {proof}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(row.sealed,'base64'))));
- assert.equal((await call('confirm',{proof})).state,'confirmed');
+ db.exec("UPDATE r27_outbox SET state='sent',receipt='r27-provider-'||id;UPDATE r27_entries SET expires=0");
+ assert.equal(db.prepare('SELECT count(*) n FROM r38_reserved').get().n,0);
+ cookie='';csrf='';
+ assert.equal((await call('status')).state,'new');
+ assert.equal((await call('entry',retry)).state,'pending');
+ const resent=await claim();
+ assert.ok(resent.id!==db.prepare("SELECT id FROM r27_outbox WHERE state='sent'").get().id);
+ assert.equal((await call('confirm',{proof})).error,'PROOF');
+ const renewed=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(resent.sealed,'base64'))));
+ assert.equal((await call('confirm',{proof:renewed.proof})).state,'confirmed');
  assert.equal((await call('spin',{email:'other@example.invalid'})).error,'MAILBOX_MISMATCH');
  assert.equal((await call('spin',{email,fixtureDraw:99})).error,'BODY');
  let active=false,formUrl="https://fixture.kit.com/other";
@@ -103,6 +123,10 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.deepEqual(await call('spin',{email}),result);
  assert.equal(db.prepare('SELECT count(stock_id) n FROM r27_awards').get().n,1);
  assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,1);
+ db.exec('UPDATE r27_entries SET created=0,expires=0');
+ assert.equal(db.prepare('SELECT count(*) n FROM r38_reserved').get().n,1);
+ assert.equal((await call('status')).state,'awarded');
+ assert.ok((await call('entry',retry)).error);
  db.exec('UPDATE r27_gate SET heartbeat=0');
  assert.equal((await call('spin',{email})).error,'WORKER_OFFLINE');
 });

@@ -38,7 +38,16 @@ export async function route(request,env){
   const s=await pilot(new Request(url.origin+api+'status',{headers:{cookie:health?'':request.headers.get('cookie')||''}}),env);
   const state=await s.json();
   if(!s.ok||state.open!==true||state.rulesReady!==true||state.fulfillmentReady!==true)return health?offline():closed();
-  if(health)return json({open:true,fulfillmentReady:true,rulesReady:true});
+  if(health){
+   const origin=request.headers.get('Origin');
+   const live=env.MV_ORIGIN==='https://jaytree-mystery-vault.jaytreebooks.workers.dev' &&
+    env.MV_KIT_FORM_ID==='10338926' && env.MV_KIT_FORM_URL==='https://jaytree-books.kit.com/9053222398' &&
+    env.MV_KIT_FORM_NAME==='JayTree Mystery Vault - Subscriber Rewards';
+   if(!live)return json({open:true,fulfillmentReady:true,rulesReady:true});
+   const h={...headers,Vary:'Origin'};
+   if(['https://www.jaytreebooks.com','https://jaytreebooks.com'].includes(origin))h['Access-Control-Allow-Origin']=origin;
+   return Response.json({campaign:'MV-20261213',live,open:true,fulfillmentReady:true,rulesReady:true},{headers:h});
+  }
   const script=path.endsWith('.js');
   return new Response(script?client:html,{headers:{...headers,
    'Content-Type':(script?'application/javascript':'text/html')+'; charset=utf-8'}});

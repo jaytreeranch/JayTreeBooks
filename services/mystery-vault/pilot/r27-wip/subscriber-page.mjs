@@ -40,7 +40,7 @@ client=replace(client,/function applyStatus.*?\nfunction revealAward/s,`function
  $('again').hidden=s.state!=='confirmed'||!!$('email').value;
  btn.disabled=s.state!=='confirmed';
  btn.textContent=btn.disabled?'VAULT LOCKED':'SPIN THE VAULT';
- notice.textContent={new:'Start with the Kit signup below.',pending:'Check your inbox for the Vault code. It expires in 15 minutes.',expired:'Code expired. Request a new code if your previous email was never sent.',confirmed:'Use the same subscriber address to spin.',awarded:'Reward recorded. Check your email.'}[s.state]
+ notice.textContent={new:'Start with the Kit signup below.',pending:'Check your inbox for the Vault code. It expires in 15 minutes.',expired:'Code expired. Request a new code using the same email address.',confirmed:'Use the same subscriber address to spin.',awarded:'Reward recorded. Check your email.'}[s.state]
 }
 async function refresh(){try{applyStatus(await api('status'))}catch{close()}}
 for(const [form,action,state] of [[entry,'entry','pending'],[$('verify'),'confirm','confirmed']]){

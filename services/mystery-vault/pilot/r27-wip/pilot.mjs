@@ -26,7 +26,7 @@ async function auth(h,pin,expires){return typeof h==='string'&&h.startsWith('Bea
 function draw(){const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0]>=200);return a[0]%100}
 function pick(n){for(const [tier,w] of levels){if(n<w)return tier;n-=w}throw new Denial('DRAW')}
 const details="SELECT o.id,o.identity,o.scope,o.kind,o.sealed,o.state,a.tier,a.stock_id,s.journal_hash,s.product FROM r27_outbox o LEFT JOIN r27_awards a ON o.kind='reward' AND a.identity=o.identity LEFT JOIN r27_stock s ON s.id=a.stock_id WHERE o.id=?";
-async function gate(db){return db.prepare("SELECT open,rules_ready,heartbeat,cap,(SELECT count(*) FROM r27_entries WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
+async function gate(db){return db.prepare("SELECT open,rules_ready,heartbeat,cap,(SELECT count(*) FROM r38_reserved WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
 async function ready(db,g){const s=await db.prepare("SELECT tier,count(*) AS n FROM r27_stock s WHERE scope='live' AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) GROUP BY tier").all();return s.results.length===5&&s.results.every(x=>x.n>=g.cap-g.awarded)}
 async function body(req){check(req.method==='POST'&&req.headers.get('Content-Type')?.split(';')[0]==='application/json','METHOD');const len=Number(req.headers.get('Content-Length')||0);check(len>0&&len<=2048,'LENGTH');const b=await req.json();check(b&&typeof b==='object'&&!Array.isArray(b),'BODY');return b}
 async function worker(request,env,path){
@@ -56,7 +56,10 @@ export async function pilot(request,env){
   if(path.startsWith('/pilot-worker/'))return await worker(request,env,path);
   const qa=await auth(request.headers.get('X-Pilot-Test'),env.R27_QA_HASH,env.R27_QA_EXPIRES),scope=qa?'qa':'live',g=await gate(db);
   check(g,'GATE');const s=await session(request,env,scope),sid=await sha(s.sid);
-  const e=await db.prepare('SELECT id,scope,consent,confirmed,expires,proof_hash FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
+  const e=await db.prepare('SELECT id,scope,consent,confirmed,expires,proof_hash,created FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
+  if(e?.confirmed && e.created+86400<=t && !await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()){
+   e.confirmed=0;e.expires=0;
+  }
   const stockReady=configured(env)&&await ready(db,g);
   if(path==='/api/mystery-vault/status'&&request.method==='GET')return await status(db,g,s,e,scope,stockReady);
   check(g.heartbeat>=t-45,'WORKER_OFFLINE');
@@ -72,23 +75,26 @@ export async function pilot(request,env){
    const id=await mac(env,'identity:'+scope+':'+email),proof=token(),ph=await mac(env,'proof:'+proof);
    const enc=await seal(env,{email}),challenge=await seal(env,{email,proof,expires:t+900});
    const ip=await mac(env,'ip:'+scope+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
-   // Only refresh an unsent challenge for the same session and mailbox.
-   if(e){
-    check(e.id===id,'ENTRY_UNAVAILABLE');
-    const refreshed=await db.prepare(`UPDATE r27_entries SET proof_hash=?,proof_cipher=?,expires=?
-      WHERE id=? AND sid=? AND scope=? AND confirmed=0 AND expires<=? AND consent=?
-      AND EXISTS(SELECT 1 FROM r27_outbox WHERE identity=? AND kind='confirmation' AND state='pending')
-      AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?)`)
-      .bind(ph,challenge,t+900,id,sid,scope,t,b.marketingConsent?1:0,id,id).run();
+   // Preserve sent receipts. Never requeue an uncertain delivery or an award.
+   if(e||await db.prepare('SELECT 1 FROM r27_entries WHERE id=?').bind(id).first()){
+    check(!e||e.id===id,'ENTRY_UNAVAILABLE');
+    const refreshed=await db.prepare(`UPDATE r27_entries SET proof_hash=?,proof_cipher=?,expires=?,created=?,confirmed=0,sid=?,ip_hash=?
+      WHERE id=? AND scope=? AND consent=?
+      AND NOT EXISTS(SELECT 1 FROM r38_reserved WHERE id=?)
+      AND (SELECT count(*) FROM r38_reserved WHERE scope=?)<?
+      AND (SELECT count(*) FROM r38_reserved WHERE scope=? AND ip_hash=?)<3
+      AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE identity=? AND (state IN ('sending','uncertain') OR (state='sent' AND receipt IS NULL)))
+      AND (SELECT count(*) FROM r27_outbox WHERE identity=? AND kind='confirmation' AND state='sent')<3`)
+      .bind(ph,challenge,t+900,t,sid,ip,id,scope,b.marketingConsent?1:0,id,scope,qa?7:g.cap,scope,ip,id,id).run();
     check(refreshed.meta.changes===1,'ENTRY_UNAVAILABLE');
     return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'});
    }
-   const r=await db.prepare("INSERT INTO r27_entries(id,scope,sid,ip_hash,consent,email_cipher,proof_hash,proof_cipher,expires,created) SELECT ?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM r27_entries WHERE scope=?)<? AND (?='qa' OR ((SELECT open FROM r27_gate WHERE id=1)=1 AND (SELECT count(*) FROM r27_entries WHERE scope='live' AND ip_hash=?)<3)) ON CONFLICT DO NOTHING").bind(id,scope,sid,ip,b.marketingConsent?1:0,enc,ph,challenge,t+900,t,scope,qa?7:g.cap,scope,ip).run();
+   const r=await db.prepare("INSERT INTO r27_entries(id,scope,sid,ip_hash,consent,email_cipher,proof_hash,proof_cipher,expires,created) SELECT ?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM r38_reserved WHERE scope=?)<? AND (?='qa' OR ((SELECT open FROM r27_gate WHERE id=1)=1 AND (SELECT count(*) FROM r38_reserved WHERE scope='live' AND ip_hash=?)<3)) ON CONFLICT DO NOTHING").bind(id,scope,sid,ip,b.marketingConsent?1:0,enc,ph,challenge,t+900,t,scope,qa?7:g.cap,scope,ip).run();
    check(r.meta.changes===1,'ENTRY_UNAVAILABLE');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'})
   }
   if(path==='/api/mystery-vault/confirm'){
    check(e&&valid(b.proof)&&e.expires>t&&!e.confirmed,'PROOF');
-   const r=await db.prepare('UPDATE r27_entries SET confirmed=1 WHERE id=? AND sid=? AND proof_hash=? AND confirmed=0 AND expires>?').bind(e.id,sid,await mac(env,'proof:'+b.proof),t).run();
+   const r=await db.prepare('UPDATE r27_entries SET confirmed=1 WHERE id=? AND sid=? AND proof_hash=? AND confirmed=0 AND expires>? AND expires>unixepoch()').bind(e.id,sid,await mac(env,'proof:'+b.proof),t).run();
    check(r.meta.changes===1,'PROOF');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'confirmed'})
   }
   if(path==='/api/mystery-vault/spin'){
@@ -99,7 +105,7 @@ export async function pilot(request,env){
     await subscriber(env,e,b.email);
    }
    const d=qa&&Number.isInteger(b.fixtureDraw)&&b.fixtureDraw>=0&&b.fixtureDraw<100?b.fixtureDraw:draw(),tier=qa?pick(d):couponTier(d);
-   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND heartbeat>=? AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,tier,scope,tier,now(),e.id,scope,now()-45).run();
+   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND heartbeat>=? AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
    const a=await db.prepare("SELECT a.tier,o.state FROM r27_awards a JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();check(a,'AWARD');
    return resp({campaign,outcome:a.tier,recorded:true,storyIncluded:true,delivery:a.state==='sent'?'sent':'pending'})
   }

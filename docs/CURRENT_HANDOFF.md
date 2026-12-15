@@ -506,3 +506,6 @@ The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTu
 
 ## R37 subscriber routing
 [Local browser and router tests](handoffs/2026-12-15-vault-r37.md). No public release.
+
+## R38 verified Kit signup and private release candidate
+[Read deployment status](handoffs/2026-12-15-vault-r38.md). No public spinner.
