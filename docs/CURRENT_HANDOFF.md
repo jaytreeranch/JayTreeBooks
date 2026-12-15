@@ -1,3 +1,6 @@
+## 2026-12-15: R26 customer proof and real stock
+[Handoff](handoffs/2026-12-15-mystery-vault-customer-proof-r26.md). Real encrypted customer-proof acceptance and story delivery passed; 50 unique seller-verified unused single-use codes in protected local journals, not imported. Public closed, production admission/worker/rules and release acceptance pending.
+
 ## 2026-12-15: R25 automatic cloud-to-Gmail dispatch
 [Handoff](handoffs/2026-12-15-mystery-vault-dispatcher-r25.md). Live Worker/D1 automatic bounded dispatch claimed two existing fixture rewards, delivered 2/2 emails, verified exact inbox receipts and settled 2/2 D1 records; repeat sends zero. Public gate remains closed, unauthorized endpoints denied. No new real codes or customer data. Continuous production dispatcher, identity/proof, protected stock and final acceptance pending. No paid service.
 
