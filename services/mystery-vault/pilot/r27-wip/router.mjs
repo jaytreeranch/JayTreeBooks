@@ -29,7 +29,7 @@ export async function route(request,env){
    env={...env,MV_KIT_API_KEY:key.trim()};
   }
   if(!env.VAULT_DB||!env.R27_ID_KEY||!env.R27_PUBLIC_KEY||!env.R27_WORKER_HASH||
-    !(Number(env.R27_WORKER_EXPIRES)>Date.now()/1000)||!env.MV_KIT_API_KEY?.trim()||
+    (!env.MV_DELIVERY && !(Number(env.R27_WORKER_EXPIRES)>Date.now()/1000))||!env.MV_KIT_API_KEY?.trim()||
     !/^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID)||!env.MV_KIT_FORM_NAME?.trim()||
     /\b(?:qa|test|private)\b/i.test(env.MV_KIT_FORM_NAME)||request.headers.has('X-Pilot-Test'))
     return health?offline():closed();
@@ -59,4 +59,12 @@ export async function route(request,env){
    'Content-Type':(script?'application/javascript':'text/html')+'; charset=utf-8'}});
  }catch{return health?offline():closed()}
 }
-export default {fetch:route};
+export default {async fetch(request,env,ctx){
+ const response=await route(request,env);
+ if(env.MV_DELIVERY && request.method==='POST' && response.ok &&
+    [api+'entry',api+'spin'].includes(new URL(request.url).pathname)){
+  // Only the private binding is called. Never forward caller data or authorization.
+  ctx.waitUntil(env.MV_DELIVERY.fetch('https://delivery.internal/drain',{method:'POST'}).catch(()=>{}));
+ }
+ return response;
+}};

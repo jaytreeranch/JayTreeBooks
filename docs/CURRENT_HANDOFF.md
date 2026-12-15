@@ -526,3 +526,5 @@ R43 local coexistence tests. See handoffs/2026-12-15-vault-r43.md. No deployment
 R44 production setup and real internal reward verified. See handoffs/2026-12-15-vault-r44.md and LAN status for public acceptance.
 
 R45 live collection discounts, see handoffs/2026-12-15-vault-r45.md and LAN R45_Audiobooks_20261215.
+
+R46 private cloud delivery staged. See handoffs/2026-12-15-vault-r46.md and R46_Cloud_20261215 on LAN for live mode.

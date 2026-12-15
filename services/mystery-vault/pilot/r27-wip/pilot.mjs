@@ -26,7 +26,9 @@ async function auth(h,pin,expires){return typeof h==='string'&&h.startsWith('Bea
 function draw(){const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0]>=200);return a[0]%100}
 function pick(n){for(const [tier,w] of levels){if(n<w)return tier;n-=w}throw new Denial('DRAW')}
 const details="SELECT o.id,o.identity,o.scope,o.kind,o.sealed,o.state,a.tier,a.stock_id,s.journal_hash,s.product FROM r27_outbox o LEFT JOIN r27_awards a ON o.kind='reward' AND a.identity=o.identity LEFT JOIN r27_stock s ON s.id=a.stock_id WHERE o.id=?";
-async function gate(db){return db.prepare("SELECT open,rules_ready,heartbeat,cap,(SELECT count(*) FROM r38_reserved WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
+async function gate(db,cloud){
+ const effective=cloud?"CASE WHEN (SELECT sender FROM mv_delivery WHERE id=1)='cloud' THEN (SELECT checked+105 FROM mv_delivery WHERE id=1) ELSE heartbeat END":"heartbeat";
+ return db.prepare("SELECT open,rules_ready,"+effective+" AS heartbeat,cap,(SELECT count(*) FROM r38_reserved WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
 const discounts=Object.freeze({ten:'JTBOOK10',fifteen:'JTBOOK15',twenty:'JTBOOK20',twentyfive:'JTBOOK25'});
 export function publicResult(row){
  const code=discounts[row.tier];
@@ -59,6 +61,7 @@ async function body(req){
 async function worker(request,env,path){
  if(!await auth(request.headers.get('Authorization'),env.R27_WORKER_HASH,env.R27_WORKER_EXPIRES))return resp({error:'NOT_FOUND'},404);
  const db=env.VAULT_DB,t=now(),b=await body(request);
+ const owner=env.MV_DELIVERY?" AND (SELECT sender FROM mv_delivery WHERE id=1)='owner'":"";
  if(path==='/pilot-worker/readiness'){
   check(Object.keys(b).length===0,'BODY');
   const {results}=await db.prepare("SELECT id,journal_hash FROM r27_stock WHERE scope='live' AND tier='audiobook' AND product='GejHn' ORDER BY id LIMIT 11").all();
@@ -66,8 +69,8 @@ async function worker(request,env,path){
   return resp({campaign,origin:env.MV_ORIGIN,publicKey:JSON.stringify({kty:key.kty,n:key.n,e:key.e}),stock:results});
  }
  if(path==='/pilot-worker/heartbeat'){check(Object.keys(b).length===0,'BODY');await db.prepare('UPDATE r27_gate SET heartbeat=? WHERE id=1').bind(t).run();return resp({ok:true})}
- if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' AND (kind='reward' OR EXISTS(SELECT 1 FROM r27_entries e WHERE e.id=r27_outbox.identity AND e.confirmed=0 AND e.expires>unixepoch())) ORDER BY created,id LIMIT 1) AND state='pending' RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
- if(path==='/pilot-worker/reconcile'){check(Object.keys(b).length===0,'BODY');const rows=await db.prepare("SELECT id FROM r27_outbox WHERE state='sending' ORDER BY id").all();return resp({jobs:await Promise.all(rows.results.map(x=>db.prepare(details).bind(x.id).first()))})}
+ if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' AND (kind='reward' OR EXISTS(SELECT 1 FROM r27_entries e WHERE e.id=r27_outbox.identity AND e.confirmed=0 AND e.expires>unixepoch())) ORDER BY created,id LIMIT 1) AND state='pending'"+owner+" RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
+ if(path==='/pilot-worker/reconcile'){check(Object.keys(b).length===0,'BODY');const rows=await db.prepare("SELECT id FROM r27_outbox WHERE state='sending'"+owner+" ORDER BY id").all();return resp({jobs:await Promise.all(rows.results.map(x=>db.prepare(details).bind(x.id).first()))})}
  if(path==='/pilot-worker/settle'){check(/^(confirmation|reward):[a-f0-9]{64}$/.test(b.id||'')&&['sent','uncertain'].includes(b.state),'STATE');check(b.state!=='sent'||b.receipt==='r27-provider-'+b.id,'RECEIPT');const receipt=b.state==='sent'?b.receipt:null;const r=await db.prepare("UPDATE r27_outbox SET state=?,receipt=? WHERE id=? AND state='sending'").bind(b.state,receipt,b.id).run();if(r.meta.changes!==1){const old=await db.prepare('SELECT state,receipt FROM r27_outbox WHERE id=?').bind(b.id).first();check(old?.state===b.state&&old.receipt===receipt,'CLAIM')}return resp({state:b.state})}
  return resp({error:'NOT_FOUND'},404)
 }
@@ -87,7 +90,7 @@ export async function pilot(request,env){
  try{
   const db=env.VAULT_DB,path=new URL(request.url).pathname,t=now();
   if(path.startsWith('/pilot-worker/'))return await worker(request,env,path);
-  check(!request.headers.has('X-Pilot-Test'),'CLOSED');const scope='live',g=await gate(db);
+  check(!request.headers.has('X-Pilot-Test'),'CLOSED');const scope='live',g=await gate(db,Boolean(env.MV_DELIVERY));
   check(g,'GATE');const s=await session(request,env,scope),sid=await sha(s.sid);
   const e=await db.prepare('SELECT id,scope,consent,confirmed,expires,proof_hash,created FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
   if(e?.confirmed && e.created+86400<=t && !await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()){
