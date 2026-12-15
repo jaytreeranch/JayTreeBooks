@@ -96,3 +96,48 @@ test('standby cannot claim or reconcile cloud jobs, stale heartbeat closes publi
  await switchTo(d,'cloud','owner');
  assert.equal((await live()).open,true);
 });
+test('scheduled and immediate service use one ledger with actual bundle and stub transport',{skip:!process.env.MV_TEST_BUNDLE},async t=>{
+ const {db}=fixture(t);
+ const dbApi={prepare(sql){
+  const st=db.prepare(sql);
+  return {first:()=>st.get(),run:()=>st.run(),all:()=>({results:st.all()}),bind:(...args)=>({first:()=>st.get(...args),run:()=>st.run(...args)})};
+ }};
+ const subtle=crypto.subtle,params={name:'RSA-OAEP',hash:'SHA-256',modulusLength:3072,publicExponent:new Uint8Array([1,0,1])};
+ const pair=()=>subtle.generateKey(params,true,['encrypt','decrypt']);
+ const recipient=await pair(),wrap=await pair(),jwk=await subtle.exportKey('jwk',recipient.privateKey);
+ const b64=b=>Buffer.from(b).toString('base64'),str=x=>Buffer.from(JSON.stringify(x));
+ const aes=await subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const stock=Array.from({length:10},(_,i)=>({id:'tier-100-'+String(i+1).padStart(3,'0'),hash:String(i).repeat(64),code:'DEMO'+i}));
+ for(const item of stock)db.prepare("INSERT INTO r27_stock VALUES(?,'live','audiobook','GejHn',?)").run(item.id,item.hash);
+ const gift=b64(readFileSync(process.env.MV_TEST_BUNDLE));
+ const envelope={iv:b64(iv),wrap:b64(await subtle.encrypt(params,wrap.publicKey,await subtle.exportKey('raw',aes))),data:b64(await subtle.encrypt({name:'AES-GCM',iv,additionalData:Buffer.from('JayTree-MV-20261213')},aes,str({stock,jwk,gift})))};
+ db.prepare("INSERT INTO mv_assets VALUES('chunk0',?)").run(JSON.stringify(envelope));
+ const env={VAULT_DB:dbApi,R27_PUBLIC_KEY:JSON.stringify(await subtle.exportKey('jwk',recipient.publicKey)),MV_UNWRAP_KEY:b64(await subtle.exportKey('pkcs8',wrap.privateKey)),MV_RESEND_API_KEY:{get:async()=> 're_fixture'}};
+ const mail=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(url,'https://api.resend.com/emails');mail.push(JSON.parse(opts.body));
+  return Response.json({id:crypto.randomUUID()});
+ });
+ await cloud.scheduled({},env);
+ assert.equal(mail.length,0);
+ db.prepare("INSERT INTO mv_canary VALUES(1,'armed',?)").run('e'.repeat(64));
+ await cloud.scheduled({},env);await cloud.scheduled({},env);
+ assert.equal(mail.length,1);assert.equal(mail[0].attachments[0].content===gift,true);
+ assert.equal(mail[0].text.includes('DEMO'),false);
+ db.exec("UPDATE mv_canary SET state='verified'");
+ await cloud.scheduled({},env);
+ const email='reader@example.invalid',expires=db.prepare('SELECT expires FROM r27_entries').get().expires;
+ const seal=async x=>b64(await subtle.encrypt(params,recipient.publicKey,str(x)));
+ db.prepare('UPDATE r27_outbox SET sealed=?').run(await seal({email,expires,proof:identity}));
+ db.prepare('UPDATE r27_entries SET email_cipher=?').run(await seal({email,identity}));
+ assert.equal((await switchTo(dbApi,'owner','cloud')).sender,'cloud');
+ const immediate=async()=>cloud.fetch(new Request('https://delivery.internal/drain',{method:'POST'}),env);
+ await Promise.all([cloud.scheduled({},env),immediate()]);
+ assert.equal(mail.length,2);assert.equal(mail[1].to[0],email);assert.ok(mail[1].text.includes(identity));
+ db.prepare("INSERT INTO r27_awards VALUES(?,'live','audiobook',?,unixepoch())").run(identity,stock[0].id);
+ await immediate();await cloud.scheduled({},env);
+ assert.equal(mail.length,3);assert.ok(mail[2].text.includes('DEMO0'));
+ assert.equal(mail[2].attachments[0].content===gift,true);
+ assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE state='sent'").get().n,2);
+});
