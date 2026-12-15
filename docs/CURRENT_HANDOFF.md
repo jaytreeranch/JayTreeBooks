@@ -1,3 +1,6 @@
+## 2026-12-14: R23 Payhip inventory reconciliation
+[Handoff](handoffs/2026-12-14-mystery-vault-inventory-r23.md). Payhip authenticated; four prior discount codes verified unused and one fresh 100% individual Second Draft code created and verified unused. Five-tier private acceptance inventory only; new free code checkout recheck incomplete. Original free coupon consumed. Gmail credential absent, enrollment window open. No live stock import, public launch or expenses. HOLD.
+
 ## 2026-12-14: R20/R21 cloud QA and R22 Gmail transport
 [Handoff](handoffs/2026-12-14-mystery-vault-cloud-gmail.md). R21 hosted preview and cloud allocation tests preserved; live readback nine unique fixture awards, seven unique stock reservations, public gate closed. Gmail adapter 6/6 tests PASS; TLS/DPAPI verified; enrollment window open but credential not enrolled. Payhip dashboard now shows login. No new coupon, customer email, paid service or public release. Two owner authentication actions needed; real delivery integration and independent acceptance pending.
 
