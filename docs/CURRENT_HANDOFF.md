@@ -518,3 +518,5 @@ The scored V6 reel was successfully posted to TikTok FIRST, Facebook Page, YouTu
 
 ## R41 package and Cloudflare local acceptance
 [Release status](handoffs/2026-12-15-vault-r41.md). No public deployment.
+
+R42 Mystery Vault private candidate. See handoffs/2026-12-15-vault-r42.md. Production remains closed.

@@ -25,7 +25,8 @@ put('worker/statements.json',JSON.stringify(schema));
 for(const f of ['delivery.py','private_adapter.py','runtime_host.py'])put('private/'+f,readFileSync(f));
 for(const f of ['pwa.js','cinematic-site-v2.js','mystery-vault-popup.js','mystery-vault-rules.html','privacy.html'])put('website/'+f,readFileSync(join(site,f)));
 put('README.txt',[
- 'JayTree Mystery Vault | Restricted release candidate | R41',
+ 'JayTree Mystery Vault | Restricted release candidate | R42',
+ 'Bind the Workers-scoped Secrets Store secret MV_KIT_API_KEY to the production Worker under the same name. Never include the value in public settings.',
  'This package contains three separate targets. Never publish the ZIP or the private directory.',
  'worker/index.mjs is a bundled ES module. public-bindings.json holds public settings only.',
  'Fresh D1 only. The SQL file and statements.json are equivalent. The gate defaults closed.',

@@ -22,6 +22,12 @@ export async function route(request,env){
    if(request.method!=='POST')return closed();
    return await pilot(request,env);
   }
+  const binding=env.MV_KIT_API_KEY;
+  if(typeof binding?.get==='function'){
+   const key=await binding.get();
+   if(typeof key!=='string'||!key.trim())return health?offline():closed();
+   env={...env,MV_KIT_API_KEY:key.trim()};
+  }
   if(!env.VAULT_DB||!env.R27_ID_KEY||!env.R27_PUBLIC_KEY||!env.R27_WORKER_HASH||
     !(Number(env.R27_WORKER_EXPIRES)>Date.now()/1000)||!env.MV_KIT_API_KEY?.trim()||
     !/^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID)||!env.MV_KIT_FORM_NAME?.trim()||

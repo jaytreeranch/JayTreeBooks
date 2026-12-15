@@ -43,13 +43,21 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
   for(let i=0;i<10;i++)db.prepare("INSERT INTO r27_stock VALUES(?,'live',?,'GejHn',?)").run(tier+i,tier,'a'.repeat(64));
  db.exec('UPDATE r27_gate SET open=1,rules_ready=1,heartbeat=unixepoch()');
 
- Object.assign(env,{MV_KIT_API_KEY:'fixture',MV_KIT_FORM_ID:'123',MV_KIT_FORM_NAME:'Subscriber Rewards'});
+ Object.assign(env,{MV_KIT_API_KEY:{get:async()=> 'fixture'},MV_KIT_FORM_ID:'123',MV_KIT_FORM_NAME:'Subscriber Rewards'});
  assert.equal((await call('status')).open,true);
  for(const patch of [{MV_KIT_FORM_NAME:'Private QA'},{MV_ORIGIN:'https://other.invalid'},{R27_WORKER_EXPIRES:1},{MV_KIT_FORM_URL:''},{MV_RULES_URL:''},{MV_KIT_API_KEY:''}]){
   assert.equal((await view('/',patch)).status,503);
   assert.equal((await view('/api/mystery-vault/status',patch)).status,503);
  }
  assert.deepEqual(await (await view('/health')).json(),{open:true,fulfillmentReady:true,rulesReady:true});
+ const safeBody=await (await view('/health',{MV_KIT_API_KEY:{get:async()=> 'fake-key-only'}})).text();
+ assert.equal(JSON.parse(safeBody).open,true);
+ assert.ok(!safeBody.includes('fake-key-only'));
+ for(const get of [async()=>'',async()=>null,async()=>{throw Error('secret unavailable')}]){
+  const patch={MV_KIT_API_KEY:{get}};
+  assert.equal((await (await view('/health',patch)).json()).open,false);
+  assert.equal((await view('/',patch)).status,503);
+ }
  const release={...env,MV_ORIGIN:'https://jaytree-mystery-vault.jaytreebooks.workers.dev',
  MV_KIT_FORM_ID:'10338926',MV_KIT_FORM_URL:'https://jaytree-books.kit.com/9053222398',
  MV_KIT_FORM_NAME:'JayTree Mystery Vault - Subscriber Rewards'};
@@ -111,7 +119,8 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await call('spin',{email:'other@example.invalid'})).error,'MAILBOX_MISMATCH');
  assert.equal((await call('spin',{email,fixtureDraw:99})).error,'BODY');
  let active=false,formUrl="https://fixture.kit.com/other";
- t.mock.method(globalThis,'fetch',async url=>{
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+  assert.equal(init.headers['X-Kit-Api-Key'],'fixture');
   const member={email_address:email,id:42,state:'active'};
   return Response.json({pagination:{has_next_page:false},forms:[{id:123,name:'Subscriber Rewards',archived:false,embed_url:formUrl}],
    subscribers:!active&&url.includes('/forms/123/')?[]:[member]});
