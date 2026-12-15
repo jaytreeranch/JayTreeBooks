@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "store": "https://jaytree-marketplace-shop.fourthwall.com",
+  "checked": "2026-12-15",
+  "products": [
+    {
+      "slug": "jaytree-universe-collectible-vinyl-sticker",
+      "name": "JayTree Universe — Collectible Vinyl Sticker",
+      "price": "$4.99",
+      "image": "https://imgproxy.fourthwall.dev/Z8UqDie0Y_6RHSKQ6j-mk8EV2uXxBDhoJTuWHLvLOdQ/w:1920/sm:1/enc/rqEjfa2ZkXlALUgE/oaxZjMRlZJBzAbqH/YRHaoMv2Hz0CLRGT/eSWo8Vd9IjlvvSJ2/wilXYStdme-sfd5g/5PcEl4Pq_xXuHTgU/WvvsjCU4oc7ImPn9/v9T7bMkWfbcKib2I/JP27Z3LuIlbhirTD/jbqdMZQ72hEb5MTx/nwvCf5RIFQkcWunV/tNDpcB9li2FNO_Lh/bV3Ld1FpBCgRHsLa/UacMTQ-Oz6onfHVC/3Nj5ObFnczs.jpg",
+      "design": "JayTree Universe",
+      "category": "Sticker"
+    },
+    {
+      "slug": "jaytree-universe-literary-coffee-mug",
+      "name": "JayTree Universe — Literary Coffee Mug",
+      "price": "$9.99",
+      "image": "https://imgproxy.fourthwall.dev/jDFWIQSg8O_fU9Zk573RTyVBJH92_g0areZOQQEjqMw/w:1920/sm:1/enc/U1ltVFmKEmQLnoVI/TwCZd0UUntz0cODn/S26QMWKo_xRG8QG5/ZZiVuy7UwK1agktn/ZWmE3sEmx7PWjjz8/vnDweK4d3v43zf7t/EUsSwpqw39FOWhT5/K9qbhCq3PK2e3hR-/2CMA1GuJTOICHDvR/Le3UHCn2iYk4tvWV/v3FRSh4vxSc6k7JI/uGJzQmAn1U_shvE-/mFe3PXpq-C8dvyK4/6Woa7BChVlgCra-s/S3NY6DxU9MU.jpg",
+      "design": "JayTree Universe",
+      "category": "Mug"
+    },
+    {
+      "slug": "jaytree-universe-literary-crest-hoodie",
+      "name": "JayTree Universe — Literary Crest Hoodie",
+      "price": "From $29.69",
+      "image": "https://imgproxy.fourthwall.dev/yQtnZiGSvPjuNE8BcyyGHKZ9Ps7pApB4Ir6U65kWmaw/w:1920/sm:1/enc/zIoGc2FqYGGNWqIk/i0tKmRDOcGzgRPK0/r7zpNjC6QDjnksAb/pTe9-S9kIViFpIWZ/UR9DB6u4hT_rRJCt/F5Qt9N8lSRzgjX_d/XcvwxOOaFos5ALp_/0yuQAUVY9NGTBQjp/UoJfM_EjAczWN1fg/zyJQIiBDSUwaSuyu/joNE5W_DZ51_we-r/xd-oT5c59t8joX-c/f29slACde96FedH-/zXS9iT1Yl75HptnC/S3U5-LCNxXE.jpg",
+      "design": "JayTree Universe",
+      "category": "Hoodie"
+    },
+    {
+      "slug": "millbrook-falls-collectible-vinyl-sticker",
+      "name": "Millbrook Falls — Collectible Vinyl Sticker",
+      "price": "$4.99",
+      "image": "https://imgproxy.fourthwall.dev/8KsH56Ptw9Wd4x3BNRzu9Jxiy8YmxGfVkxYxcTraWlU/w:1920/sm:1/enc/Q2w_tAUKrirNkvrh/ylB8hw7Ak3RcfSHy/He4y4ep5lHPFThRd/nlh3oiZIc4N66O6q/Ourup969mZQE4Sxq/Eaxp-0Gwfy5HB4aZ/5M-DCqGP5NnJHuKa/XUCTLFB0q1tscEHr/FqpAUozomWhGzWZw/jTcbXSkeHNObd2sa/nPp40Opo0hmIRYgA/jer8_XNeBBVE9Vlg/H4X0Cpiih_7AbQkx/ZAXg3pye3NWOlCcK/Rnfyl2eFz2Y.jpg",
+      "design": "Millbrook Falls",
+      "category": "Sticker"
+    },
+    {
+      "slug": "millbrook-falls-literary-coffee-mug",
+      "name": "Millbrook Falls — Literary Coffee Mug",
+      "price": "$9.99",
+      "image": "https://imgproxy.fourthwall.dev/UoeDwgHIg7jxLgpmOChUW048zXXWMyZuYWri-7VnLr8/w:1920/sm:1/enc/gOqK3PbXg_PdEdcd/za9ToL_9Er0Vyrup/9aLNYWfnaQT_NSnv/W5jrykbh3_ObuHWs/W2HqpULS90BMFJhN/wUR5zdt8HKVcoHg-/KxCD5MM1k6aAofan/oYxfVTHAukxE7A4s/7NQsi68DKslYRNpN/-VWRUtJgU3W1g-wi/rlCFa8ClcDnjQuiN/kxB5yG1I5le08WUS/KMYTBBI3xT65oaO4/m-RvfClxHE2YrlvL/XEuwTvQv-IU.jpg",
+      "design": "Millbrook Falls",
+      "category": "Mug"
+    },
+    {
+      "slug": "read-between-the-clues-collectible-vinyl-sticker",
+      "name": "Read Between the Clues — Collectible Vinyl Sticker",
+      "price": "$4.99",
+      "image": "https://imgproxy.fourthwall.dev/GojbzEL65kiLuxFAlNdqSMV329eugGTQ4Pr-4-NTlVU/w:1920/sm:1/enc/uNp-zIJ5HNRPS3QY/ofL_tj2I9iZA8PBv/zxQkb5u82OhDNV_D/NOONUBueexBp4KWf/xtmiAjhQfaG_qKMc/V8PFYVkwFtR3v7-L/dT0cGf0WI23RDJ_u/zHKS-kAor69tM-xT/tgidtC4Qc1br8iGB/MVVVDkhnszDLVSfD/lQsLvhrXuft2XJvT/FxGf9pJJHtEam482/2gqu9qmMtzrhFsck/oAB5-gWWIT5LHTDy/s9w5fNpFPTY.jpg",
+      "design": "Read Between the Clues",
+      "category": "Sticker"
+    },
+    {
+      "slug": "read-between-the-clues-literary-book-tote",
+      "name": "Read Between the Clues — Literary Book Tote",
+      "price": "$22.99",
+      "image": "https://imgproxy.fourthwall.dev/bTQjjI6upD9oNndUL43R10ahQNvByMbPZEcRcrVXdUE/w:1920/sm:1/enc/1bn5tfIIJj-fF2Ie/Wy3BMsBY44IIOxrp/JY8BsoDeU346fm6X/Za0yvgA3795qCCs0/_PeDy1o_2NJwdJsZ/cyvn5Jhx4ohB0o0_/KCUNiRFSdLXha1_O/YsAAuv9wLJ3LE0wD/vt6s5U-4QYLycI9Y/zHbE3_KTw7xRnRyI/jROWKAgPb5jrn7BF/6552dBRUa2p3oxvj/9vvh9px7_FM2x6yN/MehlvcHFCfSTXTwJ/sbrwl-yx9Po.jpg",
+      "design": "Read Between the Clues",
+      "category": "Tote"
+    },
+    {
+      "slug": "read-between-the-clues-literary-coffee-mug",
+      "name": "Read Between the Clues — Literary Coffee Mug",
+      "price": "$9.99",
+      "image": "https://imgproxy.fourthwall.dev/GUAEeAKDB0h2T5-UEeACtDgrED7HNg62t9sPqpcuskw/w:1920/sm:1/enc/fUTo4BziXPLO8-rE/hfJjQnhWLt4bIIBe/ktMhoPEpOFjJBY-G/O3D4o57WAB6kALxp/ACHHbPFPFNaxJIki/73PJhnntCUngz-Ys/iFWjlBxya08BGIVJ/wQo2LiCUapNkaz-j/ou6dnYiWjHxV3uwr/62t9fJDGPp_0UMcx/jU611DRO5AXv8wSD/xAdvoY4RL_BSMDc5/MLeQq4r0RmfI02kX/rY_hn1IRexhU0QBX/j_dHoz5FdmQ.jpg",
+      "design": "Read Between the Clues",
+      "category": "Mug"
+    },
+    {
+      "slug": "second-draft-collectible-vinyl-sticker",
+      "name": "Second Draft — Collectible Vinyl Sticker",
+      "price": "$4.99",
+      "image": "https://imgproxy.fourthwall.dev/y2Ntn_E-mqHl6vLZo92py0iuFTfBXDG5GiyFRauJvmI/w:1920/sm:1/enc/MxoDpulAIdGWpkPw/_dXZW8ACwhbB1U5H/r91FTyljT04y76cF/xWyCNMKSugP-_12Q/oeYSKZh6UIbV0xFm/FcKZfkZEYXqP1lGq/rAn7ZF6ufdy_h_wX/0qq1oW4ue2MKkH8s/wcOGOuXF7cfD-IV2/unocz4tuZUlKe1Za/rgGBPbK332MxOc8O/qa7lGwHtRGRXHKHj/K23TinSrmlB4ifZq/ZECPz2BkKnTgMWIP/UcS9ByOIEGs.jpg",
+      "design": "Second Draft",
+      "category": "Sticker"
+    },
+    {
+      "slug": "second-draft-literary-coffee-mug",
+      "name": "Second Draft — Literary Coffee Mug",
+      "price": "$9.99",
+      "image": "https://imgproxy.fourthwall.dev/Knx1SLNR84NdHmZz-AC8yGCSj0l6T8bYtRtB1GH6eX8/w:1920/sm:1/enc/41Oaxr5ogH0zz2Rn/82Ov4uqnjDZeictR/oiGZVuoUFheZBTvX/4_llnVbjkk8o7F5-/2wfGNvnU584eFoY_/ZdqT3gF-UfTnkrKx/oMJkJAVtVyOG4TOt/SMHBA6JjYeQ6XCji/CjxiHIbNbgLcA0ha/fBENqRgLWYr9MB5u/FT6crctJSLywQk3Z/edN1jJCvuXLXLcYP/NS9D38oW2jYq3eX1/F1z7jcIvMGY754-t/ZhuTZCM6OEg.jpg",
+      "design": "Second Draft",
+      "category": "Mug"
+    },
+    {
+      "slug": "second-draft-literary-writers-notebook",
+      "name": "Second Draft — Literary Writer's Notebook",
+      "price": "$16.99",
+      "image": "https://imgproxy.fourthwall.dev/7_1DziLkkOag29OQypRgi-Psib5hKmcjFkNj-ZgboeM/w:1920/sm:1/enc/dKGoCanAavAKrYTG/xczia80gjRCzbUh6/FaraMlLPYtdGP1uT/vFucjhEGOa4ctYhX/Ha316QTy_9RUWR0K/NoGtriUBnBpmLx9U/mIo4KSrIficJ-PkF/GOn2uGR4GNi0pAJN/k7_QTxbD9mXMYTdI/qxtuLbcHF004zdRZ/RrmsW2DqNFF2xb7c/RoEiDnhTWYyK311y/HqTeBgWVETTCv0pJ/5dHDJXKpJe5fMQTs/Bj0Ns1Jnr6Y.jpg",
+      "design": "Second Draft",
+      "category": "Notebook"
+    },
+    {
+      "slug": "the-hollow-bell-collectible-vinyl-sticker",
+      "name": "The Hollow Bell — Collectible Vinyl Sticker",
+      "price": "$4.99",
+      "image": "https://imgproxy.fourthwall.dev/NbD8O5lxVh29G3DyVMZ8wFKCsB2QCt7AAlVD1XMJh6k/w:1920/sm:1/enc/wdUdywhCFypMFsqB/b3PQN5WCentCGX6T/b16Q_HwgnfhkIAin/9ia6TK7XCBLvn2MA/RLz_nswkB0JMi1v3/JAAgtGP4AIXRjQqE/lh7ml8Ne6uAz5Ez8/eGTsa5t51q56c9Gm/MsRKS-98RjNlHhSm/h-DN05peGuRmrInG/L2MkB3vPLrYChNwu/Ui-a1KvplL1ZRB6T/FT2RT0PXEn73xeqj/npAwTSekVTcIp2_k/vQf5pTbccwI.jpg",
+      "design": "The Hollow Bell",
+      "category": "Sticker"
+    },
+    {
+      "slug": "the-hollow-bell-literary-coffee-mug",
+      "name": "The Hollow Bell — Literary Coffee Mug",
+      "price": "$9.99",
+      "image": "https://imgproxy.fourthwall.dev/CJmIbgNbx1kAe5vZ2mh726n8HNQ1ba_oz4KQd2t9R3w/w:1920/sm:1/enc/43Xpt2JyI39lnzCs/k0Ui8KWagRvm9xI8/tJc3xy2-EmTP_nzJ/ecJwcAg0SQ64sIL5/cm2rY0opCSIF171Q/anxtTL0yxliaMFlh/YcsSR2-WhWPkPayz/c9zAzgpCh2e5tj_t/w7LkcozgsWV_EGhb/nDgJ1vwXyJIUN_-r/oUnohzl4twEgtrYh/WDGUgvDorR7oksTb/KkL85AEWBFEVuW6S/1VxNmSGSkf7i-AuA/1N694W5T8iA.jpg",
+      "design": "The Hollow Bell",
+      "category": "Mug"
+    },
+    {
+      "slug": "the-hollow-bell-millbrook-falls-t-shirt",
+      "name": "The Hollow Bell — Millbrook Falls T-Shirt",
+      "price": "From $16.99",
+      "image": "https://imgproxy.fourthwall.dev/qtlWZNsePHnTb_gNc4f6qycnRh4jKJ90K1bkn-vbE24/w:1920/sm:1/enc/Ei8X6Uv3FfUT3P2S/bHdCFzWA39svNUna/Fnuy1o_A3y0qxsap/9vwyaao2g5cPv5pK/xHYIAMoy_LH5XdfO/xDw6K6NNIRTeATK5/dRhyfqqJR_1hzc4B/_rOE39zG-MFaKWOO/fy3AcVVyC73zP06F/hCSPoxKlnawz1Bnz/UTnslVYz7PdiCYE9/NwUEpVIot0S2PbRj/9-mqBN90Kdduh_cf/69zGkTo-Hj_Eee-9/0STozUlTTRc.jpg",
+      "design": "The Hollow Bell",
+      "category": "T-shirt"
+    }
+  ],
+  "observed_slugs": [
+    "jaytree-universe-collectible-vinyl-sticker",
+    "jaytree-universe-literary-coffee-mug",
+    "jaytree-universe-literary-crest-hoodie",
+    "millbrook-falls-collectible-vinyl-sticker",
+    "millbrook-falls-literary-coffee-mug",
+    "read-between-the-clues-collectible-vinyl-sticker",
+    "read-between-the-clues-literary-book-tote",
+    "read-between-the-clues-literary-coffee-mug",
+    "second-draft-collectible-vinyl-sticker",
+    "second-draft-literary-coffee-mug",
+    "second-draft-literary-writers-notebook",
+    "the-hollow-bell-collectible-vinyl-sticker",
+    "the-hollow-bell-literary-coffee-mug",
+    "the-hollow-bell-millbrook-falls-t-shirt"
+  ]
+}
