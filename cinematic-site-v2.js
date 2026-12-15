@@ -64,3 +64,11 @@
   }
   // Preview pages don't claim payments, signups, or completions. Existing attribution remains owned by tracking.js.
 })();
+;(() => {
+  if (!document.querySelector("script[data-jt-rewards]")) {
+    const script = document.createElement("script");
+    script.dataset.jtRewards = "1";
+    script.src = "/mystery-vault-popup.js?v=38";
+    document.head.append(script);
+  }
+})();
