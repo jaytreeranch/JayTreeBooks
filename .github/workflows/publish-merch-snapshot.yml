@@ -1,0 +1,39 @@
+name: Publish public merchandise inventory
+on:
+  schedule:
+    - cron: '31 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: merchandise-live-snapshot
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/merch-catalog.json
+          sparse-checkout-cone-mode: false
+      - name: Validate and publish only the public inventory JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/catalog/merch-live
+          base=$(git rev-parse FETCH_HEAD)
+          git show "$base:merch-live.json" > /tmp/merch-previous.json
+          python scripts/publish_merch_snapshot.py --previous /tmp/merch-previous.json --output /tmp/merch-live.json
+          if cmp -s /tmp/merch-previous.json /tmp/merch-live.json; then
+            echo "Catalog unchanged; no commit required."
+            exit 0
+          fi
+          blob=$(git hash-object -w /tmp/merch-live.json)
+          tree=$(printf '100644 blob %s\tmerch-live.json\n' "$blob" | git mktree)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(printf 'Refresh validated public merchandise snapshot\n' | git commit-tree "$tree" -p "$base")
+          git push origin "$commit:refs/heads/catalog/merch-live"

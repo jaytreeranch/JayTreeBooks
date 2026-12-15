@@ -1,7 +1,5 @@
 name: Check public merchandise inventory
 on:
-  schedule:
-    - cron: '23 15 * * *'
   workflow_dispatch:
 permissions:
   contents: read
