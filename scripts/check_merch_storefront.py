@@ -12,7 +12,7 @@ from build_merch_catalog import ROOT, STORE, validate
 
 COLLECTION = STORE + "/collections/apparel-gifts"
 # Both hosts are verified as domains of the same Fourthwall shop.
-PRODUCT_HOSTS = {urlparse(STORE).netloc, "merch.jaytreebooks.com"}
+PRODUCT_HOSTS = {urlparse(STORE).netloc, "jaytree-marketplace-shop.fourthwall.com"}
 class PublicPage(HTMLParser):
     def __init__(self):
         super().__init__()

@@ -29,6 +29,9 @@ class MerchandiseOfferTests(unittest.TestCase):
         import json
         catalog = json.loads((ROOT / "data/merch-catalog.json").read_text(encoding="utf-8"))
         page = (ROOT / "merch.html").read_text(encoding="utf-8")
+        self.assertEqual(catalog["store"], "https://merch.jaytreebooks.com")
+        self.assertNotIn("https://jaytree-marketplace-shop.fourthwall.com", page)
+        self.assertIn(catalog["store"] + "/collections/apparel-gifts", page)
         self.assertGreater(len(catalog["products"]), 0)
         self.assertEqual(page.count('class="merch-card"'), len(catalog["products"]))
         for row in catalog["products"]:

@@ -1,7 +1,9 @@
 (() => {
   const design = document.querySelector('#merch-design'), kind = document.querySelector('#merch-kind');
   if (!design || !kind) return;
-  const store = 'https://jaytree-marketplace-shop.fourthwall.com';
+  const store = 'https://merch.jaytreebooks.com';
+  // Accept the previous signed-off snapshot during the producer transition.
+  const snapshotStores = new Set([store, 'https://jaytree-marketplace-shop.fourthwall.com']);
   const groups = {'Apparel':['T-shirt','Hoodie'],'Coffee mugs':['Mug'],'Collectible stickers':['Sticker'],'Notebooks & totes':['Notebook','Tote']};
   const kinds = Object.values(groups).flat();
   function filter() {
@@ -17,7 +19,7 @@
     document.querySelector('#merch-result').textContent = count ? count + ' available product' + (count === 1 ? '' : 's') : 'This combination is not yet available. Try another artwork or product.';
   }
   function validate(data) {
-    if (!data || data.schema !== 1 || data.store !== store || !/^\d{4}-\d{2}-\d{2}$/.test(data.checked)) throw Error('Invalid snapshot');
+    if (!data || data.schema !== 1 || !snapshotStores.has(data.store) || !/^\d{4}-\d{2}-\d{2}$/.test(data.checked)) throw Error('Invalid snapshot');
     if (!Array.isArray(data.products) || !data.products.length || data.products.length > 50) throw Error('Invalid product count');
     const seen = new Set();
     for (const p of data.products) {
