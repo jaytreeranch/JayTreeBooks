@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = "https://jaytree-marketplace-shop.fourthwall.com"
+STORE = "https://merch.jaytreebooks.com"
 START = "<!-- MERCH_CATALOG_START -->"
 END = "<!-- MERCH_CATALOG_END -->"
 GROUPS = {"Apparel": ("T-shirt", "Hoodie"), "Coffee mugs": ("Mug",),
