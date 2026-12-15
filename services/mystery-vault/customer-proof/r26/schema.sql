@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS r26_sessions(id TEXT PRIMARY KEY, csrf TEXT NOT NULL, expires INTEGER NOT NULL, identity TEXT, confirmed INTEGER NOT NULL DEFAULT 0 CHECK(confirmed IN(0,1)));
+CREATE TABLE IF NOT EXISTS r26_identities(id TEXT PRIMARY KEY, sealed_email TEXT NOT NULL, consent INTEGER NOT NULL CHECK(consent IN(0,1)), created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS r26_proofs(id TEXT PRIMARY KEY, sid TEXT UNIQUE NOT NULL REFERENCES r26_sessions(id), identity TEXT NOT NULL REFERENCES r26_identities(id), expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0 CHECK(used IN(0,1)));
+CREATE TABLE IF NOT EXISTS r26_outbox(id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN('confirmation','reward')), identity TEXT NOT NULL REFERENCES r26_identities(id), sealed TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN('pending','sending','sent','uncertain')), receipt TEXT, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS r26_awards(identity TEXT PRIMARY KEY REFERENCES r26_identities(id), tier TEXT NOT NULL CHECK(tier='story'), created INTEGER NOT NULL);
+CREATE TRIGGER IF NOT EXISTS r26_award_queue AFTER INSERT ON r26_awards BEGIN INSERT INTO r26_outbox(id,kind,identity,sealed,created) SELECT 'reward:'||NEW.identity,'reward',id,sealed_email,NEW.created FROM r26_identities WHERE id=NEW.identity; END;
+CREATE INDEX IF NOT EXISTS r26_outbox_state ON r26_outbox(state,kind);
+CREATE INDEX IF NOT EXISTS r26_proof_identity ON r26_proofs(identity,expires);
