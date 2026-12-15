@@ -33,7 +33,7 @@ async function worker(request,env,path){
  if(!await auth(request.headers.get('Authorization'),env.R27_WORKER_HASH,env.R27_WORKER_EXPIRES))return resp({error:'NOT_FOUND'},404);
  const db=env.VAULT_DB,t=now(),b=await body(request);
  if(path==='/pilot-worker/heartbeat'){check(Object.keys(b).length===0,'BODY');await db.prepare('UPDATE r27_gate SET heartbeat=? WHERE id=1').bind(t).run();return resp({ok:true})}
- if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' ORDER BY created,id LIMIT 1) AND state='pending' RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
+ if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' AND (kind='reward' OR EXISTS(SELECT 1 FROM r27_entries e WHERE e.id=r27_outbox.identity AND e.confirmed=0 AND e.expires>unixepoch())) ORDER BY created,id LIMIT 1) AND state='pending' RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
  if(path==='/pilot-worker/reconcile'){check(Object.keys(b).length===0,'BODY');const rows=await db.prepare("SELECT id FROM r27_outbox WHERE state='sending' ORDER BY id").all();return resp({jobs:await Promise.all(rows.results.map(x=>db.prepare(details).bind(x.id).first()))})}
  if(path==='/pilot-worker/settle'){check(/^(confirmation|reward):[a-f0-9]{64}$/.test(b.id||'')&&['sent','uncertain'].includes(b.state),'STATE');check(b.state!=='sent'||b.receipt==='r27-provider-'+b.id,'RECEIPT');const receipt=b.state==='sent'?b.receipt:null;const r=await db.prepare("UPDATE r27_outbox SET state=?,receipt=? WHERE id=? AND state='sending'").bind(b.state,receipt,b.id).run();if(r.meta.changes!==1){const old=await db.prepare('SELECT state,receipt FROM r27_outbox WHERE id=?').bind(b.id).first();check(old?.state===b.state&&old.receipt===receipt,'CLAIM')}return resp({state:b.state})}
  return resp({error:'NOT_FOUND'},404)
@@ -48,7 +48,7 @@ async function status(db,g,s,e,scope,stockReady){
  const active=scope==='qa'?g.open===0:g.open===1&&g.rules_ready===1&&g.uncertain===0&&stockReady&&(e||g.admitted<g.cap);
  const live=Boolean(active)&&g.heartbeat>=now()-45;
  const award=e?await db.prepare('SELECT tier FROM r27_awards WHERE identity=?').bind(e.id).first():null;
- return resp({campaign,open:live,fulfillmentReady:g.heartbeat>=now()-45,rulesReady:scope==='qa'||g.rules_ready===1,csrf:s.csrf,state:!live?'closed':award?'awarded':e?.confirmed?'confirmed':e?'pending':'new'},200,s.cookie)
+ return resp({campaign,open:live,fulfillmentReady:g.heartbeat>=now()-45,rulesReady:scope==='qa'||g.rules_ready===1,csrf:s.csrf,state:!live?'closed':award?'awarded':e?.confirmed?'confirmed':e?(e.expires<=now()?'expired':'pending'):'new'},200,s.cookie)
 }
 export async function pilot(request,env){
  try{
@@ -65,13 +65,24 @@ export async function pilot(request,env){
   const b=await body(request);
   if(path==='/api/mystery-vault/entry'){
    check(qa||b.marketingConsent===true,'CONSENT_REQUIRED');
-   check(!e&&typeof b.marketingConsent==='boolean'&&b.eligible===true&&typeof b.email==='string','ENTRY');
+   check((!e||(!e.confirmed&&e.expires<=t))&&typeof b.marketingConsent==='boolean'&&b.eligible===true&&typeof b.email==='string','ENTRY');
    const email=b.email.trim().toLowerCase();
    check(email.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email),'EMAIL');
    if(qa)check(/^jaytreebooks\+vault-r27-(story|ten|fifteen|twenty|twentyfive|dossier|audiobook)@gmail\.com$/.test(email),'QA_ADDRESS');
    const id=await mac(env,'identity:'+scope+':'+email),proof=token(),ph=await mac(env,'proof:'+proof);
    const enc=await seal(env,{email}),challenge=await seal(env,{email,proof,expires:t+900});
    const ip=await mac(env,'ip:'+scope+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
+   // Only refresh an unsent challenge for the same session and mailbox.
+   if(e){
+    check(e.id===id,'ENTRY_UNAVAILABLE');
+    const refreshed=await db.prepare(`UPDATE r27_entries SET proof_hash=?,proof_cipher=?,expires=?
+      WHERE id=? AND sid=? AND scope=? AND confirmed=0 AND expires<=? AND consent=?
+      AND EXISTS(SELECT 1 FROM r27_outbox WHERE identity=? AND kind='confirmation' AND state='pending')
+      AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?)`)
+      .bind(ph,challenge,t+900,id,sid,scope,t,b.marketingConsent?1:0,id,id).run();
+    check(refreshed.meta.changes===1,'ENTRY_UNAVAILABLE');
+    return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'});
+   }
    const r=await db.prepare("INSERT INTO r27_entries(id,scope,sid,ip_hash,consent,email_cipher,proof_hash,proof_cipher,expires,created) SELECT ?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM r27_entries WHERE scope=?)<? AND (?='qa' OR ((SELECT open FROM r27_gate WHERE id=1)=1 AND (SELECT count(*) FROM r27_entries WHERE scope='live' AND ip_hash=?)<3)) ON CONFLICT DO NOTHING").bind(id,scope,sid,ip,b.marketingConsent?1:0,enc,ph,challenge,t+900,t,scope,qa?7:g.cap,scope,ip).run();
    check(r.meta.changes===1,'ENTRY_UNAVAILABLE');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'})
   }

@@ -40,7 +40,33 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await call('entry',{email,marketingConsent:false,eligible:true})).error,'CONSENT_REQUIRED');
  assert.equal((await call('entry',{email,marketingConsent:true,eligible:true})).state,'pending');
  assert.equal((await call('spin',{email})).error,'CONFIRMATION_REQUIRED');
+ const stale=db.prepare('SELECT sealed FROM r27_outbox').get();
+ const old=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(stale.sealed,'base64'))));
+ db.exec('UPDATE r27_entries SET expires=0');
+ assert.equal((await call('status')).state,'expired');
+ const workerToken='b'.repeat(64);
+ env.R27_WORKER_HASH=createHash('sha256').update(workerToken).digest('hex');
+ env.R27_WORKER_EXPIRES=Math.floor(Date.now()/1000)+60;
+ async function claim(){
+  const response=await pilot(new Request(origin+'/pilot-worker/claim',{method:'POST',body:'{}',
+   headers:{Authorization:'Bearer '+workerToken,'Content-Type':'application/json','Content-Length':'2'}}),env);
+  assert.equal(response.status,200);
+  return (await response.json()).job;
+ }
+ assert.equal(await claim(),null);
+ const retry={email,marketingConsent:true,eligible:true};
+ assert.equal((await call('entry',{...retry,email:'other@example.invalid'})).error,'ENTRY_UNAVAILABLE');
+ for(const state of ['sending','uncertain','sent']){
+  db.prepare('UPDATE r27_outbox SET state=?').run(state);
+  assert.ok((await call('entry',retry)).error);
+ }
+ db.exec("UPDATE r27_outbox SET state='pending'");
+ assert.equal((await call('entry',retry)).state,'pending');
+ assert.equal((await call('confirm',{proof:old.proof})).error,'PROOF');
+ assert.equal(db.prepare('SELECT count(*) n FROM r27_outbox').get().n,1);
  const row=db.prepare('SELECT sealed FROM r27_outbox').get();
+ assert.equal((await claim()).sealed,row.sealed);
+ assert.equal(await claim(),null);
  const {proof}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(row.sealed,'base64'))));
  assert.equal((await call('confirm',{proof})).state,'confirmed');
  assert.equal((await call('spin',{email:'other@example.invalid'})).error,'MAILBOX_MISMATCH');
