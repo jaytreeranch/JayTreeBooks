@@ -1,3 +1,6 @@
+## 2026-12-15 R33 subscriber coupons (offline only)
+[Handoff](handoffs/2026-12-15-vault-subscriber-coupons-r33.md). 18/18 local tests, 50 journal checks. Public promotion still closed.
+
 ## 2026-12-15: R31 Kit membership verification
 [Handoff](handoffs/2026-12-15-mystery-vault-r31-kit-binding.md). R30 public preview removal verified live. Exact active Kit form membership verifier 15/15 local fixture tests; live API preflight blocked missing worker credential enrollment. No worker activation or coupon import. R27 provisioning denial preserved; R26 closed. No expense.
 

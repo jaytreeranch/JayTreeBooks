@@ -43,7 +43,7 @@ export async function verifyMembership({key,formId,formName,verifiedEmail,proofV
  return {verified:true,reason:'ACTIVE_FORM_MEMBERSHIP',checkedAt:new Date().toISOString()};
 }
 // Explicit internal acceptance preflight only. No production issuance.
-if(process.argv.includes('--internal-preflight')){
+if(globalThis.process?.argv?.includes('--internal-preflight')){
  try{
   const r=await verifyMembership({key:process.env.MV_KIT_API_KEY,formId:process.env.MV_KIT_FORM_ID,formName:'JayTree Mystery Vault - Private QA',verifiedEmail:'jaytreebooks+vaultqa20261213@gmail.com',proofVerified:true});
   console.log(JSON.stringify({mode:'read_only_internal',...r,releaseAuthorized:false}));

@@ -1,3 +1,17 @@
+import {verifyMembership} from '../../kit/r31/kit_membership.mjs';
+const configured=env=>Boolean(env.MV_KIT_API_KEY?.trim() && /^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID||'') && env.MV_KIT_FORM_NAME?.trim());
+export function couponTier(n){
+ if(!Number.isInteger(n)||n<0||n>=100)throw new RangeError('DRAW');
+ return n<59?'ten':n<79?'fifteen':n<91?'twenty':n<98?'twentyfive':'audiobook';
+}
+async function subscriber(env,e,email){
+ check(e.consent===1&&typeof email==='string','CONSENT_REQUIRED');
+ const address=email.trim().toLowerCase();
+ check(equal(e.id,await mac(env,'identity:live:'+address)),'MAILBOX_MISMATCH');
+ const result=await verifyMembership({key:env.MV_KIT_API_KEY,formId:env.MV_KIT_FORM_ID,
+  formName:env.MV_KIT_FORM_NAME,verifiedEmail:address,proofVerified:true});
+ check(result.verified===true,'SUBSCRIPTION_REQUIRED');
+}
 // R27 bounded pilot; independent release gate defaults closed.
 const campaign='MV-20261213',levels=[['story',25],['ten',30],['fifteen',20],['twenty',12],['twentyfive',7],['dossier',4],['audiobook',2]];
 const now=()=>Math.floor(Date.now()/1000),bytes=s=>new TextEncoder().encode(s),hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -42,14 +56,15 @@ export async function pilot(request,env){
   if(path.startsWith('/pilot-worker/'))return await worker(request,env,path);
   const qa=await auth(request.headers.get('X-Pilot-Test'),env.R27_QA_HASH,env.R27_QA_EXPIRES),scope=qa?'qa':'live',g=await gate(db);
   check(g,'GATE');const s=await session(request,env,scope),sid=await sha(s.sid);
-  const e=await db.prepare('SELECT id,scope,confirmed,expires,proof_hash FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
-  const stockReady=await ready(db,g);
+  const e=await db.prepare('SELECT id,scope,consent,confirmed,expires,proof_hash FROM r27_entries WHERE sid=? AND scope=?').bind(sid,scope).first();
+  const stockReady=configured(env)&&await ready(db,g);
   if(path==='/api/mystery-vault/status'&&request.method==='GET')return await status(db,g,s,e,scope,stockReady);
   check(g.heartbeat>=t-45,'WORKER_OFFLINE');
   check(qa?g.open===0:g.open===1&&g.rules_ready===1&&g.uncertain===0&&stockReady,'CLOSED');
   check(!s.cookie&&equal(request.headers.get('X-Vault-CSRF'),s.csrf)&&request.headers.get('Origin')===new URL(request.url).origin,'SESSION');
   const b=await body(request);
   if(path==='/api/mystery-vault/entry'){
+   check(qa||b.marketingConsent===true,'CONSENT_REQUIRED');
    check(!e&&typeof b.marketingConsent==='boolean'&&b.eligible===true&&typeof b.email==='string','ENTRY');
    const email=b.email.trim().toLowerCase();
    check(email.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email),'EMAIL');
@@ -66,9 +81,14 @@ export async function pilot(request,env){
    check(r.meta.changes===1,'PROOF');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'confirmed'})
   }
   if(path==='/api/mystery-vault/spin'){
-   check(e?.confirmed===1,'CONFIRMATION_REQUIRED');check(qa||Object.keys(b).length===0,'BODY');
-   const d=qa&&Number.isInteger(b.fixtureDraw)&&b.fixtureDraw>=0&&b.fixtureDraw<100?b.fixtureDraw:draw(),tier=pick(d);
-   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR (SELECT open FROM r27_gate WHERE id=1)=1) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,tier,scope,tier,t,e.id,scope).run();
+   check(e?.confirmed===1,'CONFIRMATION_REQUIRED');if(!qa){
+    check(Object.keys(b).length===1&&typeof b.email==='string','BODY');
+    const prior=await db.prepare("SELECT a.tier,o.state FROM r27_awards a JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();
+    if(prior)return resp({campaign,outcome:prior.tier,recorded:true,storyIncluded:true,delivery:prior.state==='sent'?'sent':'pending'});
+    await subscriber(env,e,b.email);
+   }
+   const d=qa&&Number.isInteger(b.fixtureDraw)&&b.fixtureDraw>=0&&b.fixtureDraw<100?b.fixtureDraw:draw(),tier=qa?pick(d):couponTier(d);
+   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND heartbeat>=? AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,tier,scope,tier,now(),e.id,scope,now()-45).run();
    const a=await db.prepare("SELECT a.tier,o.state FROM r27_awards a JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();check(a,'AWARD');
    return resp({campaign,outcome:a.tier,recorded:true,storyIncluded:true,delivery:a.state==='sent'?'sent':'pending'})
   }
