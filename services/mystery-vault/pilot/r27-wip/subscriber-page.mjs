@@ -10,7 +10,7 @@ export function page(form,rules){
  if(!/^https:\/\/[a-z0-9-]+\.kit\.com\/[\w-]+$/.test(form) ||
     !/^https:\/\/www\.jaytreebooks\.com\/[\w-]+\.html$/.test(rules))throw Error('Missing signup or rules');
  let h=replace(html,/Every eligible entry.*?additional reward\./,
-  'Join JayTree Case Files. Eligible subscribers receive The Last Checkout and a discount on the Second Draft audiobook.');
+  'Join JayTree Case Files. Eligible subscribers receive The Last Checkout and a discount on any of our six individual audiobooks or a free copy of Second Draft.');
  h=replace(h,/<form id="entry".*?<\/form>/,
   `<div id="steps" hidden><a href="${form}" rel="noopener noreferrer" target="_blank">1. Subscribe and confirm your email in Kit</a>
   <form id="entry" hidden><label for="email">2. Enter the same email address</label>
@@ -23,7 +23,7 @@ export function page(form,rules){
   <label id="again" hidden>Confirm your subscriber email<input id="repeat" type="email" maxlength="150" required></label></div>`);
  return h.replace('JayTree Mystery Vault - R9A Private Review','JayTree Books | Mystery Vault').replace('One eligible JayTree audiobook, free.','Second Draft, narrated by Vivian Arlow, free.')
   .replace('Newsletter consent is optional. One entry per eligible reader. Full terms must be available before entries open.',
-  'Open worldwide to adults 18+ where permitted. One entry per eligible subscriber. Discount codes are reusable and shareable. Free audiobook codes are emailed and work once. All coupons apply to Second Draft only. Wheel sections are equal in size. Odds are listed above.')
+  'Open worldwide to adults 18+ where permitted. One entry per eligible subscriber. Discount codes are reusable and shareable. Free audiobook codes are emailed and work once. Percentage codes work on any of our six individual Payhip audiobooks. The bundle is excluded. The free prize is Second Draft only. Wheel sections are equal in size. Odds are listed above.')
   .replace('</style>','[hidden]{display:none!important} #steps{display:grid;gap:12px} #steps input:not([type=checkbox]){width:100%;padding:10px} #steps a{text-decoration:underline} #coupon-panel{display:grid;gap:12px;text-align:center;padding:16px} #coupon-panel strong{font:700 22px monospace;color:#ffdb93;user-select:all} #coupon-panel a{color:#ffdb93;text-decoration:underline}</style>');
 }
 let client=replace(js,/const levels=.*;/,`const levels=[{id:'ten',label:'10% off',weight:59},{id:'fifteen',label:'15% off',weight:20},{id:'twenty',label:'20% off',weight:12},{id:'twentyfive',label:'25% off',weight:7},{id:'audiobook',label:'Free audiobook',weight:2}];`);
@@ -64,7 +64,7 @@ client=replace(client,"session.state='awarded';","session.state='awarded';$('ste
 client=replace(client,"!['pending','sent'].includes(a.delivery)","!acceptReward(a,l)");
 client=replace(client,'function revealAward(l,target){',`function acceptReward(a,l){
  if(l.id==='audiobook')return !('code' in a)&&['pending','sent'].includes(a.delivery);
- if(a.delivery!=='display'||!/^JTREAD(10|15|20|25)$/.test(a.code)||!l.label.startsWith(a.code.slice(6)+'%'))return false;
+ if(a.delivery!=='display'||!/^JTBOOK(10|15|20|25)$/.test(a.code)||!l.label.startsWith(a.code.slice(6)+'%'))return false;
  l.code=a.code;
  return true;
 }
@@ -79,9 +79,9 @@ client=replace(client,/detail.textContent='Your reward is recorded[^;]+;/,`detai
   copy.textContent='Copy code';
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(l.code);copy.textContent='Copied'}catch{copy.textContent='Select the code above to copy'}};
   const buy=document.createElement('a');
-  buy.href='https://payhip.com/b/GejHn';
+  buy.href='https://shop.jaytreebooks.com/collection/jaytree-audiobooks';
   buy.rel='noreferrer';
-  buy.textContent='Get Second Draft';
+  buy.textContent='Choose your audiobook';
   panel.append(code,copy,buy);
   reveal.after(panel);
   panel.scrollIntoView({block:'nearest'});

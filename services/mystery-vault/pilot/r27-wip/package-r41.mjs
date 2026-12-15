@@ -23,17 +23,17 @@ const schema=JSON.parse(readFileSync('schema.json','utf8'));
 put('worker/fresh-database.sql',schema.join(';\n')+';\n');
 put('worker/statements.json',JSON.stringify(schema));
 for(const f of ['delivery.py','private_adapter.py','runtime_host.py'])put('private/'+f,readFileSync(f));
-for(const f of ['pwa.js','cinematic-site-v2.js','mystery-vault-popup.js','mystery-vault-rules.html','privacy.html'])put('website/'+f,readFileSync(join(site,f)));
+for(const f of ['pwa.js','cinematic-site-v2.js','mystery-vault-popup.js','mystery-vault-rules.html','mystery-vault.html','privacy.html'])put('website/'+f,readFileSync(join(site,f)));
 put('README.txt',[
- 'JayTree Mystery Vault | Restricted release candidate | R42',
+ 'JayTree Mystery Vault | Restricted release candidate | R45',
  'Bind the Workers-scoped Secrets Store secret MV_KIT_API_KEY to the production Worker under the same name. Never include the value in public settings.',
  'This package contains three separate targets. Never publish the ZIP or the private directory.',
  'worker/index.mjs is a bundled ES module. public-bindings.json holds public settings only.',
- 'Fresh D1 only. The SQL file and statements.json are equivalent. The gate defaults closed.',
+ 'Do not reinitialize an existing D1. Schema is for fresh installs only. The SQL file and statements.json are equivalent. The gate defaults closed.',
  'Missing from this archive by design: VAULT_DB live binding, MV_KIT_API_KEY, R27_ID_KEY, R27_PUBLIC_KEY, R27_WORKER_HASH, R27_WORKER_EXPIRES, actual stock, mail credentials and private key.',
  'private contains Python delivery components for the trusted host only. No autostart or secrets. Requires approved runtime configuration, supervised process and protected durable journal.',
  'Host contract: runtime_host.run(custody, stop, report). The host provides exclusive_lease(), journal path, pinned story and manifest paths, stock_root, load_private_key(), unprotect(bytes), sender, password(), dispatch_token(), transport_ready(). Keep local stock, credentials and journal outside the archive. Tested Python 3.12 requests 2.34.2 and cryptography 50.0.0.',
- 'website is a five-file overlay for JayTreeBooks main 7b28a4a8ba8afd6a6bf1339f5ab592c996d664a2. Check upstream changes before release.',
+ 'website is a six-file overlay for JayTreeBooks main 9337f194d2bf72e15b39452028bf8efa6c38aa30. Check upstream changes before release.',
  'Do not open public admission until rules, provider bindings, durable dispatch and complete private acceptance are verified. No automatic production actions.',
  'Rollback: disable admission, retain outstanding delivery records and reconcile without repeat sends. Restore previous site files. Leave existing QA and Kit subscriptions intact.'
 ].join('\n'));

@@ -117,7 +117,7 @@ try{
    assert.deepEqual(await decode(reward),{email,identity:reward.identity});
    await settle(reward);
   }else{
-   discount++;assert.match(a.code,/^JTREAD(10|15|20|25)$/);assert.equal(reward,null);
+   discount++;assert.match(a.code,/^JTBOOK(10|15|20|25)$/);assert.equal(reward,null);
   }
  }
  assert.ok(free&&discount);

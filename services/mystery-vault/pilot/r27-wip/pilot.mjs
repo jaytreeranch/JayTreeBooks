@@ -27,7 +27,7 @@ function draw(){const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0
 function pick(n){for(const [tier,w] of levels){if(n<w)return tier;n-=w}throw new Denial('DRAW')}
 const details="SELECT o.id,o.identity,o.scope,o.kind,o.sealed,o.state,a.tier,a.stock_id,s.journal_hash,s.product FROM r27_outbox o LEFT JOIN r27_awards a ON o.kind='reward' AND a.identity=o.identity LEFT JOIN r27_stock s ON s.id=a.stock_id WHERE o.id=?";
 async function gate(db){return db.prepare("SELECT open,rules_ready,heartbeat,cap,(SELECT count(*) FROM r38_reserved WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
-const discounts=Object.freeze({ten:'JTREAD10',fifteen:'JTREAD15',twenty:'JTREAD20',twentyfive:'JTREAD25'});
+const discounts=Object.freeze({ten:'JTBOOK10',fifteen:'JTBOOK15',twenty:'JTBOOK20',twentyfive:'JTBOOK25'});
 export function publicResult(row){
  const code=discounts[row.tier];
  const result={campaign,outcome:row.tier,recorded:true,storyIncluded:true};

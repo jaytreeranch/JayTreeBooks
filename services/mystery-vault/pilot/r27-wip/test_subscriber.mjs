@@ -178,7 +178,7 @@ test('100 percentage awards never reserve a coupon; free codes stay unique and p
   if(n<100){
    const tier=tiers[n%4];
    award.run(id,tier,null);
-   assert.equal(publicResult({tier}).code,'JTREAD'+[10,15,20,25][n%4]);
+   assert.equal(publicResult({tier}).code,'JTBOOK'+[10,15,20,25][n%4]);
   }
  }
  assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE kind='reward'").get().n,0);
