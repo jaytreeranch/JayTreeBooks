@@ -106,3 +106,13 @@
     ready();
   }
 })();
+
+/* Mystery Vault preview: independent of PWA install state. */
+(() => {
+  if (document.querySelector("script[data-jtv-loader]") || window.__jaytreeVaultPreview) return;
+  const script = document.createElement("script");
+  script.src = "/mystery-vault-popup.js?v=20261215-r29";
+  script.defer = true;
+  script.dataset.jtvLoader = "1";
+  document.head.appendChild(script);
+})();
