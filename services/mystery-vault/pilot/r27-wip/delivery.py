@@ -43,13 +43,19 @@ def compose(job, payload, inventory, resolve, bundle, sender):
         require(row['product']==job['product']=='GejHn')
         require(re.fullmatch('[a-f0-9]{64}',row['journal_hash']) and row['journal_hash']==job['journal_hash'])
         code=resolve(stock,row['journal_hash'])
-        require(re.fullmatch('[A-Za-z0-9_-]{3,80}',code))
-        reward='a free copy of' if pct==100 else f'{pct}% off'
-        m['Subject']='Your Mystery Vault reward and The Last Checkout'
-        m.set_content(f'You won {reward} the Second Draft audiobook, narrated by Vivian Arlow.\n\n'
-                      'Visit https://payhip.com/b/GejHn and enter your single-use coupon at checkout.\n\n'
-                      +code+'\n\nThis private code works once. Do not share it. Check that your total is zero before ordering. The attached ZIP contains The Last Checkout in PDF and EPUB.')
-        m.add_attachment(bundle,maintype='application',subtype='zip',filename='The-Last-Checkout.zip')
+        attach_free_reward(m,code,bundle)
+    return m
+
+
+def attach_free_reward(m, code, bundle):
+    """Shared MIME rendering for the private one-use prize and inbox acceptance."""
+    require(hashlib.sha256(bundle).hexdigest()==STORY)
+    require(re.fullmatch('[A-Za-z0-9_-]{3,80}',code))
+    m['Subject']='Your Mystery Vault reward and The Last Checkout'
+    m.set_content('You won a free copy of the Second Draft audiobook, narrated by Vivian Arlow.\n\n'
+                  'Visit https://payhip.com/b/GejHn and enter your single-use coupon at checkout.\n\n'
+                  +code+'\n\nThis private code works once. Do not share it. Check that your total is zero before ordering. The attached ZIP contains The Last Checkout in PDF and EPUB.')
+    m.add_attachment(bundle,maintype='application',subtype='zip',filename='The-Last-Checkout.zip')
     return m
 
 

@@ -70,6 +70,9 @@ test('newsletter, proof, award and outbox in isolated SQLite',async t=>{
  assert.equal((await call('entry',{email,marketingConsent:false,eligible:true})).error,'CONSENT_REQUIRED');
  assert.equal((await call('entry',{email,marketingConsent:true,eligible:true})).state,'pending');
  assert.equal((await call('spin',{email})).error,'CONFIRMATION_REQUIRED');
+ const sealedRecipient=db.prepare('SELECT id,email_cipher FROM r27_entries').get();
+ const recipient=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(sealedRecipient.email_cipher,'base64'))));
+ assert.deepEqual(recipient,{email,identity:sealedRecipient.id});
  const stale=db.prepare('SELECT sealed FROM r27_outbox').get();
  const old=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(stale.sealed,'base64'))));
  db.exec('UPDATE r27_entries SET expires=0');

@@ -81,7 +81,7 @@ export async function pilot(request,env){
    check(email.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email),'EMAIL');
    if(qa)check(/^jaytreebooks\+vault-r27-(story|ten|fifteen|twenty|twentyfive|dossier|audiobook)@gmail\.com$/.test(email),'QA_ADDRESS');
    const id=await mac(env,'identity:'+scope+':'+email),proof=token(),ph=await mac(env,'proof:'+proof);
-   const enc=await seal(env,{email}),challenge=await seal(env,{email,proof,expires:t+900});
+   const enc=await seal(env,{email,identity:id}),challenge=await seal(env,{email,proof,expires:t+900});
    const ip=await mac(env,'ip:'+scope+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
    // Preserve sent receipts. Never requeue an uncertain delivery or an award.
    if(e||await db.prepare('SELECT 1 FROM r27_entries WHERE id=?').bind(id).first()){
