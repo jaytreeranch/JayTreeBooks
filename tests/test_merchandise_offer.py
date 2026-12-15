@@ -55,3 +55,13 @@ class MerchandiseOfferTests(unittest.TestCase):
         with self.assertRaises(AssertionError):gen.build(page,changed)
         changed=copy.deepcopy(data); changed["products"]=[]
         with self.assertRaises(AssertionError):gen.build(page,changed)
+
+    def test_independent_marketplace_outside_dynamic_catalog(self):
+        page=(ROOT/"merch.html").read_text(encoding="utf-8")
+        after=page.split("<!-- MERCH_CATALOG_END -->",1)[1]
+        parser=Links(); parser.feed(after)
+        url="https://www.teepublic.com/t-shirt/103743664-jaytree-mystery-society-follow-the-clues"
+        matches=[a for a in parser.links if a.get("href")==url]
+        self.assertEqual(len(matches),1)
+        self.assertEqual(matches[0].get("data-placement"),"teepublic_marketplace")
+        self.assertNotIn("redbubble.com",page)
