@@ -64,3 +64,13 @@
   }
   // Preview pages don't claim payments, signups, or completions. Existing attribution remains owned by tracking.js.
 })();
+
+/* Mystery Vault preview: sitewide navigation integration; independent of generated PWA assets. */
+(() => {
+  if (document.querySelector("script[data-jtv-loader]") || window.__jaytreeVaultPreview) return;
+  const script = document.createElement("script");
+  script.src = "/mystery-vault-popup.js?v=20261215-r29";
+  script.defer = true;
+  script.dataset.jtvLoader = "1";
+  document.head.appendChild(script);
+})();
