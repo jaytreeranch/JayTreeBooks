@@ -1,3 +1,6 @@
+## 2026-12-15: R30 owner-directed preview withdrawal
+[Handoff](handoffs/2026-12-15-mystery-vault-r30-preview-withdrawal.md). Public preview expressly rejected. Main f71a802e9029da69d205083e339b60bd40a7a825 disables preview module, removes loader and replaces preview page with neutral unavailable page. Source verified, initial public HTTP still R29; publication pending. Actual subscription-triggered rewards required, R26 closed, R27 provisioning blocked, 50 unused protected coupons not imported. No public preview reactivation. No expenses.
+
 ## 2026-12-15: R29 live website acceptance PASS
 Live HTTP200 navigation loader, wheel module and standalone preview. Fresh isolated Chrome profile on actual www.jaytreebooks.com: five-second popup, returning suppression, audiobook CTA above catalog, floating button, 320px layout, reduced-motion demo, dismissal and same-origin standalone PASS. Analytics destinations blocked during QA; no reward entry or prize issued. R26 health closed; R27 provisioning remains blocked and 50 coupons remain protected, not imported. Website interface ready as preview. Main observed 67fbd2b00977a2097aa02f2890e101c8c4c5ee9f. No additional spending.
 
