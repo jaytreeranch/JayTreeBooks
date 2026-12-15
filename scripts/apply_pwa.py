@@ -209,6 +209,14 @@ PWA_JS = r"""(() => {
     ready();
   }
 })();
+;(() => {
+  if (!document.querySelector("script[data-jt-rewards]")) {
+    const script = document.createElement("script");
+    script.dataset.jtRewards = "1";
+    script.src = "/mystery-vault-popup.js?v=38";
+    document.head.append(script);
+  }
+})();
 """
 
 SERVICE_WORKER = r"""const CACHE_NAME = "jaytree-pwa-v1";
