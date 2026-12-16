@@ -1,4 +1,7 @@
 
+## R48 live: active Kit enrollment, weekly audience verified in scheduler source
+Production Workers active; live browser 2/2; rules Pages deployment in progress; actual R48 signup not yet observed.
+
 ## 2026-12-15: R48 single opt-in candidate
 [Handoff](handoffs/2026-12-15-vault-r48-single-opt-in.md). 56/56 tests, exact bundle runtime PASS; production deployment pending.
 
