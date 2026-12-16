@@ -1,4 +1,7 @@
 
+## 2026-12-15: R47 live Kit accepted; website publication
+Provider acceptance and exact downloadable gift PASS; 54/54 backend regression and 8/8 site tests. Backend checkpoint 0a68104d7680984aa1ac234600c636587e492d53 on feature/vault-r47-kit-acceptance. Additive production schema and private renderer verified; public Worker activation follows live website rules verification. No customer test draw, no coupon consumed, no expense. Rollback via R47 drain preserving all claim records.
+
 ## 2026-12-15: R47 instant spin QC continuation
 [Handoff](handoffs/2026-12-15-vault-instant-popup-r47-qc.md). 38 pass, 1 skipped, popup copy corrected in candidate only; live Kit email test authorization pending.
 ## 2026-12-15 - Independent artist marketplace link
