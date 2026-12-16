@@ -1,3 +1,6 @@
+
+## 2026-12-15: R47 actual Kit acceptance
+[Handoff](handoffs/2026-12-15-vault-r47-live-kit-acceptance.md). Actual signup/confirmation/download passed, 54/54 regression, private renderer deployed, additive schema verified, public activation pending.
 ## 2026-12-15 R33 subscriber coupons (offline only)
 [Handoff](handoffs/2026-12-15-vault-subscriber-coupons-r33.md). 18/18 local tests, 50 journal checks. Public promotion still closed.
 

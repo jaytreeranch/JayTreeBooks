@@ -1,3 +1,6 @@
+
+## 2026-12-15: R47 actual Kit acceptance
+[Handoff](handoffs/2026-12-15-vault-r47-live-kit-acceptance.md). Actual signup/confirmation/download passed, 54/54 regression, private renderer deployed, additive schema verified, public activation pending.
 ## 2026-12-13 — Audiobook sampler and free platform puzzle
 
 The organic launch adds the $7.99 six-edition offer and a link to The Hollow Year sample at /samples.html#listen-tonight. The new /experiences-v2.html#platform-puzzle includes a standalone three-ticket puzzle, links to two paid mysteries and a route back to the sample. Everything needed to play the free puzzle is on the page. The commercial files and solutions stay off the site.
