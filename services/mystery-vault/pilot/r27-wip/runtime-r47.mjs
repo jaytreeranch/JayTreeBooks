@@ -18,7 +18,7 @@ const mf=new Miniflare({host:'127.0.0.1',modules:true,script:readFileSync(bundle
   const u=new URL(req.url);assert.equal(u.origin,'https://api.kit.com');assert.equal(req.headers.get('X-Kit-Api-Key'),'fixture');
   if(u.pathname==='/v4/forms')return page('forms',[{id:1234,name:formName,archived:false,embed_url:formUrl}]);
   if(u.pathname==='/v4/subscribers'&&req.method==='GET'){const v=subscribers.get(u.searchParams.get('email_address'));return page('subscribers',v?[v]:[])}
-  if(u.pathname==='/v4/subscribers'&&req.method==='POST'){const body=await req.json();assert.equal(body.state,'inactive');const v={id:subscribers.size+1,email_address:body.email_address,state:'inactive'};subscribers.set(v.email_address,v);ids.set(v.id,v);return Response.json({subscriber:v},{status:201})}
+  if(u.pathname==='/v4/subscribers'&&req.method==='POST'){const body=await req.json();assert.equal(body.state,'active');const v={id:subscribers.size+1,email_address:body.email_address,state:'active'};subscribers.set(v.email_address,v);ids.set(v.id,v);return Response.json({subscriber:v},{status:201})}
   if(u.pathname==='/v4/forms/1234/subscribers'&&req.method==='GET')return page('subscribers',[...forms].map(i=>ids.get(i)).filter(x=>x.state==='active'));
   const match=/^\/v4\/forms\/1234\/subscribers\/(\d+)$/.exec(u.pathname);
   if(match&&req.method==='POST'){const id=Number(match[1]);assert.ok(ids.has(id));if(!forms.has(id))sends++;forms.add(id);return Response.json({subscriber:ids.get(id)},{status:201})}
@@ -48,7 +48,7 @@ try{
   const claim=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(row.sealed,'base64'))));
   assert.equal(claim.email,email);assert.equal(claim.instant,true);
   const before=await db.prepare("SELECT count(*) AS n FROM r27_awards").first();assert.equal(before.n,0);
-  const newBrowser=await call(200);assert.notEqual((await newBrowser('claim',{email,proof:claim.proof})).http,200);
+  const newBrowser=await call(200);subscribers.get(email).state='inactive';assert.notEqual((await newBrowser('claim',{email,proof:claim.proof})).http,200);
   subscribers.get(email).state='active';
   await db.prepare("UPDATE r27_outbox SET state='sent',receipt='fixture' WHERE id=?").bind(row.id).run();
   const award=await newBrowser('claim',{email,proof:claim.proof});assert.equal(award.http,200,JSON.stringify(award.data));assert.equal(award.data.requiresClaim,false);assert.equal('code' in award.data,false);

@@ -22,7 +22,7 @@ async function fixture(t,number){
   const pag=(k,v)=>Response.json({[k]:v,pagination:{has_next_page:false}});
   if(u.pathname==='/v4/forms')return pag('forms',[{id:1234,name:'Vault',archived:false,embed_url:env.MV_KIT_FORM_URL}]);
   if(u.pathname==='/v4/subscribers'&&options.method==='GET')return pag('subscribers',created?[member]:[]);
-  if(u.pathname==='/v4/subscribers'&&options.method==='POST'){assert.equal(JSON.parse(options.body).state,'inactive');created=true;return Response.json({subscriber:member},{status:201})}
+  if(u.pathname==='/v4/subscribers'&&options.method==='POST'){assert.equal(JSON.parse(options.body).state,'active');created=true;active=true;return Response.json({subscriber:{...member,state:'active'}},{status:201})}
   if(u.pathname==='/v4/forms/1234/subscribers/42')return fail?new Response(null,{status:503}):Response.json({subscriber:member},{status:201});
   if(u.pathname==='/v4/forms/1234/subscribers')return pag('subscribers',active?[member]:[]);
   throw Error('unexpected provider call');
@@ -35,7 +35,7 @@ async function fixture(t,number){
    const out=await res.json();csrf=out.csrf||csrf;return out;
   };
  };
- return {db,env,session,pair,calls,activate:()=>active=true,fail:()=>fail=true};
+ return {db,env,session,pair,calls,activate:()=>active=true,deactivate:()=>active=false,fail:()=>fail=true};
 }
 const input={email,eligible:true,marketingConsent:true};
 for(const [number,tier,code] of [[0,'ten','JTBOOK10'],[59,'fifteen','JTBOOK15'],[79,'twenty','JTBOOK20'],[91,'twentyfive','JTBOOK25']]){
@@ -44,7 +44,7 @@ for(const [number,tier,code] of [[0,'ten','JTBOOK10'],[59,'fifteen','JTBOOK15'],
   assert.equal((await call('status')).instant,true);
   assert.equal((await call('instant',{...input,marketingConsent:false})).error,'CONSENT_REQUIRED');
   assert.equal(f.calls.length,0);
-  const award=await call('instant',input);assert.equal(award.outcome,tier);assert.equal(award.code,code);
+  const award=await call('instant',input);assert.equal(award.outcome,tier);assert.equal(award.code,code);assert.equal(f.calls.filter(x=>x[0]==='/v4/subscribers'&&x[1]==='POST').length,1);
   assert.equal(f.db.prepare('SELECT count(*) n FROM r27_outbox').get().n,0);
   assert.equal(f.db.prepare('SELECT count(*) n FROM r27_entries').get().n,0);
   assert.equal(f.db.prepare('SELECT count(*) n FROM r27_awards').get().n,0);
@@ -54,7 +54,7 @@ for(const [number,tier,code] of [[0,'ten','JTBOOK10'],[59,'fifteen','JTBOOK15'],
   const other=f.session();await other('status');assert.ok((await other('instant',input)).error);assert.ok((await other('entry',input)).error);assert.equal(f.calls.length,count);
  });
 }
-test('free prize reserves capacity without allocating a code until mailbox proof and Kit confirmation',async t=>{
+test('free prize reserves capacity without allocating a code until mailbox proof and active Kit membership',async t=>{
  const f=await fixture(t,99),call=f.session();await call('status');
  const award=await call('instant',input);assert.equal(award.outcome,'audiobook');assert.equal(award.requiresClaim,true);assert.equal('code' in award,false);
  assert.equal(f.db.prepare('SELECT count(*) n FROM r27_awards').get().n,0);
@@ -69,7 +69,7 @@ test('free prize reserves capacity without allocating a code until mailbox proof
  const claimant=f.session();await claimant('status');
  assert.equal((await claimant('claim',{proof:'a'.repeat(64),email})).error,'PROOF');
  assert.equal((await claimant('claim',{proof:data.proof,email:'other@example.invalid'})).error,'PROOF');
- assert.ok((await claimant('claim',{proof:data.proof,email})).error);
+ f.deactivate(); assert.ok((await claimant('claim',{proof:data.proof,email})).error);
  assert.equal(f.db.prepare('SELECT count(*) n FROM r27_awards').get().n,0);
  f.db.exec("UPDATE r27_outbox SET state='sent',receipt='fixture'");
  f.activate();

@@ -1,4 +1,7 @@
 
+## 2026-12-15: R48 single opt-in candidate
+[Handoff](handoffs/2026-12-15-vault-r48-single-opt-in.md). 56/56 tests, exact bundle runtime PASS; production deployment pending.
+
 ## 2026-12-15: R47 LIVE operational acceptance
 [Handoff](handoffs/2026-12-15-vault-r47-production-acceptance.md). Actual Kit/signup/download PASS, live public instant=true, mobile/desktop UI PASS, 55 backend + 8 site tests PASS; 10 free coupons available. No customer test draw or new expense.
 

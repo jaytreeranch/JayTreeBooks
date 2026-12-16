@@ -30,14 +30,14 @@ export async function signupKit({key,formId,formName,formUrl,email,consent},{fet
  if(forms.length!==1||forms[0].name!==formName||forms[0].archived!==false||forms[0].embed_url!==formUrl)fail();
  const rows=await scan('subscribers',{status:'all',email_address:email,per_page:'100'},'subscribers',key,fetcher,x=>norm(x?.email_address)===email);
  if(rows.length>1)fail();
- let subscriber=rows[0];
+ let subscriber=rows[0]; const isNew=!subscriber;
  if(!subscriber){
-  subscriber=(await request('subscribers',key,fetcher,{email_address:email,state:'inactive'})).subscriber;
+  subscriber=(await request('subscribers',key,fetcher,{email_address:email,state:'active'})).subscriber;
  }
- // Never reactivate opted-out, complained or bounced addresses. Existing active state is preserved.
- if(!subscriber||norm(subscriber.email_address)!==email||!validId(subscriber.id)||!['inactive','active'].includes(subscriber.state))fail();
- // Kit documents this as idempotent: 200 when already added. New inactive subscribers retain double opt-in.
+ // Explicit consent creates new subscribers active; never force-activate old or opted-out addresses.
+ if(!subscriber||norm(subscriber.email_address)!==email||!validId(subscriber.id)||!['inactive','active'].includes(subscriber.state)||(isNew&&subscriber.state!=='active'))fail();
+ // Kit documents this as idempotent: 200 when already added. New subscribers are active before form membership; the existing incentive email remains enabled.
  const added=(await request('forms/'+formId+'/subscribers/'+subscriber.id,key,fetcher,{referrer:'https://www.jaytreebooks.com/mystery-vault.html'})).subscriber;
- if(!added||String(added.id)!==String(subscriber.id)||norm(added.email_address)!==email||!['inactive','active'].includes(added.state))fail();
+ if(!added||String(added.id)!==String(subscriber.id)||norm(added.email_address)!==email||!['inactive','active'].includes(added.state)||(isNew&&added.state!=='active'))fail();
  return {accepted:true};
 }
