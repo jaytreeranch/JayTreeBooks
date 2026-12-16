@@ -1,4 +1,7 @@
 
+## 2026-12-15: R47 LIVE operational acceptance
+[Handoff](handoffs/2026-12-15-vault-r47-production-acceptance.md). Actual Kit/signup/download PASS, live public instant=true, mobile/desktop UI PASS, 55 backend + 8 site tests PASS; 10 free coupons available. No customer test draw or new expense.
+
 ## 2026-12-15: R47 actual Kit acceptance
 [Handoff](handoffs/2026-12-15-vault-r47-live-kit-acceptance.md). Actual signup/confirmation/download passed, 54/54 regression, private renderer deployed, additive schema verified, public activation pending.
 ## 2026-12-13 — Audiobook sampler and free platform puzzle
