@@ -532,3 +532,5 @@ R46 private cloud delivery staged. See handoffs/2026-12-15-vault-r46.md and R46_
 R46 live continuation: active Resend binding confirmed; site open, owner sender remains, previous canary uncertain. See handoffs/2026-12-15-vault-r46.md. No retry or cutover pending reconciliation and specific email approval.
 
 R46 transport correction: pinned Workers date 2025-11-01 lacks fetch_redirect_error; manual redirect rejects 3xx without forwarding credentials. Sanitized canary outcome diagnostics added. Full local cloud suite 10/10 with approved ZIP, real transport pending. Prior retry returned uncertain and no provider logs or inbox result. Owner sender unchanged. Rollback private Worker 2b415e17-8c92-411c-b92a-f0745883278e; no automatic canary rearm.
+
+R46 cloud sender live and independent heartbeat verified after GE78 delivery task stopped. See handoffs/2026-12-15-vault-r46.md. Next immediate signup/spin UX, preserve consent and finite prize protection.
