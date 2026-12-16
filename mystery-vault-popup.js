@@ -64,7 +64,7 @@
     close.onclick=()=>dialog.close();
     dialog.append(title,dial,make("p","Join JayTree Case Files for The Last Checkout. Win a discount on any of our six individual audiobooks or a free copy of Second Draft."),
       make("small","Prize odds: 10% off (59%), 15% (20%), 20% (12%), 25% (7%), free (2%)."),
-      go,rules,make("small","Worldwide, 18+ where permitted. Confirm your email to spin. One entry per eligible subscriber. No purchase required."),close);
+      go,rules,make("small","Worldwide, 18+ where permitted. Enter your email to get started. One entry per eligible subscriber. No purchase required."),close);
     const open=make("button",audio?"Spin to Win · Audiobooks":"Mystery Vault");
     open.id="jt-r-open";
     open.type="button";

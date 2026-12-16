@@ -1,3 +1,6 @@
+
+## 2026-12-15: R47 instant spin QC continuation
+[Handoff](handoffs/2026-12-15-vault-instant-popup-r47-qc.md). 38 pass, 1 skipped, popup copy corrected in candidate only; live Kit email test authorization pending.
 ## 2026-12-13 — Audiobook sampler and free platform puzzle
 
 The organic launch adds the $7.99 six-edition offer and a link to The Hollow Year sample at /samples.html#listen-tonight. The new /experiences-v2.html#platform-puzzle includes a standalone three-ticket puzzle, links to two paid mysteries and a route back to the sample. Everything needed to play the free puzzle is on the page. The commercial files and solutions stay off the site.
