@@ -26,8 +26,10 @@ async function auth(h,pin,expires){return typeof h==='string'&&h.startsWith('Bea
 function draw(){const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0]>=200);return a[0]%100}
 function pick(n){for(const [tier,w] of levels){if(n<w)return tier;n-=w}throw new Denial('DRAW')}
 const details="SELECT o.id,o.identity,o.scope,o.kind,o.sealed,o.state,a.tier,a.stock_id,s.journal_hash,s.product FROM r27_outbox o LEFT JOIN r27_awards a ON o.kind='reward' AND a.identity=o.identity LEFT JOIN r27_stock s ON s.id=a.stock_id WHERE o.id=?";
+const effectiveHeartbeat=cloud=>cloud?
+ "CASE WHEN (SELECT sender FROM mv_delivery WHERE id=1)='cloud' THEN (SELECT checked+105 FROM mv_delivery WHERE id=1) ELSE heartbeat END":"heartbeat";
 async function gate(db,cloud){
- const effective=cloud?"CASE WHEN (SELECT sender FROM mv_delivery WHERE id=1)='cloud' THEN (SELECT checked+105 FROM mv_delivery WHERE id=1) ELSE heartbeat END":"heartbeat";
+ const effective=effectiveHeartbeat(cloud);
  return db.prepare("SELECT open,rules_ready,"+effective+" AS heartbeat,cap,(SELECT count(*) FROM r38_reserved WHERE scope='live') AS admitted,(SELECT count(*) FROM r27_awards WHERE scope='live') AS awarded,(SELECT count(*) FROM r27_outbox WHERE scope='live' AND state='uncertain') AS uncertain FROM r27_gate WHERE id=1").first()}
 const discounts=Object.freeze({ten:'JTBOOK10',fifteen:'JTBOOK15',twenty:'JTBOOK20',twentyfive:'JTBOOK25'});
 export function publicResult(row){
@@ -71,7 +73,7 @@ async function worker(request,env,path){
  if(path==='/pilot-worker/heartbeat'){check(Object.keys(b).length===0,'BODY');await db.prepare('UPDATE r27_gate SET heartbeat=? WHERE id=1').bind(t).run();return resp({ok:true})}
  if(path==='/pilot-worker/claim'){check(Object.keys(b).length===0,'BODY');const j=await db.prepare("UPDATE r27_outbox SET state='sending' WHERE id=(SELECT id FROM r27_outbox WHERE state='pending' AND (kind='reward' OR EXISTS(SELECT 1 FROM r27_entries e WHERE e.id=r27_outbox.identity AND e.confirmed=0 AND e.expires>unixepoch())) ORDER BY created,id LIMIT 1) AND state='pending'"+owner+" RETURNING id").first();return resp({job:j?await db.prepare(details).bind(j.id).first():null})}
  if(path==='/pilot-worker/reconcile'){check(Object.keys(b).length===0,'BODY');const rows=await db.prepare("SELECT id FROM r27_outbox WHERE state='sending'"+owner+" ORDER BY id").all();return resp({jobs:await Promise.all(rows.results.map(x=>db.prepare(details).bind(x.id).first()))})}
- if(path==='/pilot-worker/settle'){check(/^(confirmation|reward):[a-f0-9]{64}$/.test(b.id||'')&&['sent','uncertain'].includes(b.state),'STATE');check(b.state!=='sent'||b.receipt==='r27-provider-'+b.id,'RECEIPT');const receipt=b.state==='sent'?b.receipt:null;const r=await db.prepare("UPDATE r27_outbox SET state=?,receipt=? WHERE id=? AND state='sending'").bind(b.state,receipt,b.id).run();if(r.meta.changes!==1){const old=await db.prepare('SELECT state,receipt FROM r27_outbox WHERE id=?').bind(b.id).first();check(old?.state===b.state&&old.receipt===receipt,'CLAIM')}return resp({state:b.state})}
+ if(path==='/pilot-worker/settle'){check(/^(confirmation|reward):[a-f0-9]{64}$/.test(b.id||'')&&['sent','uncertain'].includes(b.state),'STATE');check(b.state!=='sent'||b.receipt==='r27-provider-'+b.id,'RECEIPT');const receipt=b.state==='sent'?b.receipt:null;const r=await db.prepare("UPDATE r27_outbox SET state=?,receipt=? WHERE id=? AND state='sending'"+owner).bind(b.state,receipt,b.id).run();if(r.meta.changes!==1){const old=await db.prepare('SELECT state,receipt FROM r27_outbox WHERE id=?').bind(b.id).first();check(old?.state===b.state&&old.receipt===receipt,'CLAIM')}return resp({state:b.state})}
  return resp({error:'NOT_FOUND'},404)
 }
 async function session(req,env,scope){
@@ -140,7 +142,7 @@ export async function pilot(request,env){
     await subscriber(env,e,b.email);
    }
    const tier=couponTier(draw());
-   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN (?='live' AND ?!='audiobook') OR ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND heartbeat>=? AND "+inStock+" AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
+   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN (?='live' AND ?!='audiobook') OR ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND "+effectiveHeartbeat(Boolean(env.MV_DELIVERY))+">=? AND "+inStock+" AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
    const a=await db.prepare("SELECT a.tier,o.state FROM r27_awards a LEFT JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();check(a,'AWARD');
    return resp(publicResult(a))
   }

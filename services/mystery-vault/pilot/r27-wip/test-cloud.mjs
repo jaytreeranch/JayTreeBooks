@@ -154,3 +154,25 @@ test('scheduled and immediate service use one ledger with actual bundle and stub
  assert.equal(await transmit('re_fake',msg,id,null,async()=>{throw new DOMException('private exception','TimeoutError')},e=>events.push(e)),false);
  assert.deepEqual(events,[{kind:'timeout',status:null,attempt:1},{kind:'timeout',status:null,attempt:2}]);
 });
+test('cloud heartbeat allows real award with stopped owner; owner cannot settle cloud claim',async t=>{
+ const {db,d,start}=fixture(t);
+ const origin='https://fixture.example',token='b'.repeat(64),email='reader@example.invalid';
+ const pair=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+ const env={MV_DELIVERY:{},VAULT_DB:{prepare(sql){const st=db.prepare(sql);return {first:()=>st.get(),all:()=>({results:st.all()}),bind:(...args)=>({first:()=>st.get(...args),run:()=>({meta:st.run(...args)})})}}},MV_ORIGIN:origin,MV_KIT_FORM_ID:'1234',MV_KIT_FORM_NAME:'Vault',MV_KIT_FORM_URL:'https://fixture.kit.com/vault',MV_RULES_URL:'https://www.jaytreebooks.com/rules.html',MV_KIT_API_KEY:'fixture',R27_ID_KEY:crypto.randomUUID(),R27_PUBLIC_KEY:JSON.stringify(await crypto.subtle.exportKey('jwk',pair.publicKey)),R27_WORKER_HASH:createHash('sha256').update(token).digest('hex'),R27_WORKER_EXPIRES:2000000000};
+ db.exec("UPDATE r27_gate SET open=1,rules_ready=1,heartbeat=0;INSERT INTO r27_stock VALUES('fixture','live','audiobook','GejHn','fake')");
+ await start(); assert.equal((await claim(d)).id,id);
+ const settle=await route(new Request(origin+'/pilot-worker/settle',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,state:'uncertain'})}),env);
+ assert.equal(settle.status,409);assert.equal(db.prepare('SELECT state FROM r27_outbox').get().state,'sending');
+ db.exec('DELETE FROM r27_outbox; DELETE FROM r27_entries');
+ let cookie='',csrf='';
+ async function call(action,data){const res=await route(new Request(origin+'/api/mystery-vault/'+action,{method:data?'POST':'GET',headers:{cookie,origin,'X-Vault-CSRF':csrf,'Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{})}),env);cookie=res.headers.get('set-cookie')?.split(';')[0]||cookie;const out=await res.json();csrf=out.csrf||csrf;return out}
+ assert.equal((await call('status')).open,true);
+ assert.equal((await call('entry',{email,marketingConsent:true,eligible:true})).state,'pending');
+ const sealed=db.prepare('SELECT sealed FROM r27_outbox').get().sealed;
+ const proof=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},pair.privateKey,Buffer.from(sealed,'base64')))).proof;
+ db.exec("UPDATE r27_outbox SET state='sent',receipt='fixture'");
+ assert.equal((await call('confirm',{proof})).state,'confirmed');
+ t.mock.method(globalThis,'fetch',async()=>Response.json({pagination:{has_next_page:false},forms:[{id:1234,name:'Vault',archived:false,embed_url:env.MV_KIT_FORM_URL}],subscribers:[{email_address:email,id:42,state:'active'}]}));
+ const award=await call('spin',{email});assert.equal(award.recorded,true);assert.equal(db.prepare('SELECT count(*) n FROM r27_awards').get().n,1);
+ db.exec('UPDATE mv_delivery SET checked=unixepoch()-151');assert.equal((await call('spin',{email})).error,'WORKER_OFFLINE');
+});

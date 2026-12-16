@@ -534,3 +534,5 @@ R46 live continuation: active Resend binding confirmed; site open, owner sender 
 R46 transport correction: pinned Workers date 2025-11-01 lacks fetch_redirect_error; manual redirect rejects 3xx without forwarding credentials. Sanitized canary outcome diagnostics added. Full local cloud suite 10/10 with approved ZIP, real transport pending. Prior retry returned uncertain and no provider logs or inbox result. Owner sender unchanged. Rollback private Worker 2b415e17-8c92-411c-b92a-f0745883278e; no automatic canary rearm.
 
 R46 cloud sender live and independent heartbeat verified after GE78 delivery task stopped. See handoffs/2026-12-15-vault-r46.md. Next immediate signup/spin UX, preserve consent and finite prize protection.
+
+R47 P0 regression: award transaction now uses same authoritative cloud heartbeat as health; legacy owner settle fenced in cloud mode. 15/15 isolated cloud+subscriber tests passed incl stopped-owner real award and stale-cloud rejection; no real emails sent. Rollback public Worker 16672565-c874-47a8-91d5-b0ed9d9a0cdc (contains old spin defect; use only with owner restored if needed). Instant signup UX remains separate.
