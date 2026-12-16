@@ -1,4 +1,5 @@
 import {verifyMembership} from '../../kit/r31/kit_membership.mjs';
+import {enabled as instantEnabled,availableStock,instantResult,instantSpin,claimInstant} from './instant.mjs';
 const configured=env=>Boolean(env.MV_KIT_API_KEY?.trim() && /^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID||'') && env.MV_KIT_FORM_NAME?.trim());
 export function couponTier(n){
  if(!Number.isInteger(n)||n<0||n>=100)throw new RangeError('DRAW');
@@ -98,18 +99,31 @@ export async function pilot(request,env){
   if(e?.confirmed && e.created+86400<=t && !await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()){
    e.confirmed=0;e.expires=0;
   }
-  const stockReady=configured(env)&&(await ready(db)||Boolean(e?.confirmed&&await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()));
-  if(path==='/api/mystery-vault/status'&&request.method==='GET')return await status(db,g,s,e,scope,stockReady);
+  const instant=instantEnabled(env),instantSchema=instant||env.MV_INSTANT_SPIN==='drain'&&Boolean(env.MV_DELIVERY);
+  const instantRow=instantSchema?await db.prepare('SELECT id,tier,state,expires FROM mv47_draws WHERE sid=?').bind(sid).first():null;
+  const stockReady=configured(env)&&(await ready(db)||instantRow?.state==='ready'||Boolean(e?.confirmed&&await db.prepare('SELECT 1 FROM r27_awards WHERE identity=?').bind(e.id).first()));
+  if(path==='/api/mystery-vault/status'&&request.method==='GET'){
+   const base=await status(db,g,s,e,scope,stockReady);
+   if(!instantSchema)return base;
+   const body=await base.json();
+   if(body.open&&instantRow){const award=await instantResult(db,instantRow);return resp({...body,state:award?'awarded':'pendingSignup',award:award||undefined,signupReview:instantRow.state==='review'},200,s.cookie)}
+   return resp({...body,legacy:!!e,instant},200,s.cookie);
+  }
   check(g.heartbeat>=t-45,'WORKER_OFFLINE');
-  check(g.open===1&&g.rules_ready===1&&g.uncertain===0&&stockReady,'CLOSED');
+  check(g.open===1&&g.rules_ready===1&&g.uncertain===0&&(stockReady||(instantSchema&&path==='/api/mystery-vault/claim')),'CLOSED');
   check(!s.cookie&&equal(request.headers.get('X-Vault-CSRF'),s.csrf)&&request.headers.get('Origin')===new URL(request.url).origin,'SESSION');
   const b=await body(request);
+  const helpers={check,mac,seal,token,valid,couponTier,draw,subscriber,effectiveHeartbeat};
+  if(path==='/api/mystery-vault/instant'){check(instant&&!e,'ENTRY_UNAVAILABLE');return resp(await instantSpin({db,env,request,b,sid,t,helpers}))}
+  if(path==='/api/mystery-vault/claim'){check(instantSchema,'ENTRY_UNAVAILABLE');return resp(await claimInstant({db,env,b,t,helpers}))}
   if(path==='/api/mystery-vault/entry'){
+   check(!instantRow&&(!instant||!!e),'ENTRY_UNAVAILABLE');
    check(b.marketingConsent===true,'CONSENT_REQUIRED');
    check((!e||(!e.confirmed&&e.expires<=t))&&typeof b.marketingConsent==='boolean'&&b.eligible===true&&typeof b.email==='string','ENTRY');
    const email=b.email.trim().toLowerCase();
    check(email.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email),'EMAIL');
    const id=await mac(env,'identity:'+scope+':'+email),proof=token(),ph=await mac(env,'proof:'+proof);
+   if(instantSchema)check(!await db.prepare('SELECT id FROM mv47_draws WHERE id=?').bind(id).first(),'ENTRY_UNAVAILABLE');
    const enc=await seal(env,{email,identity:id}),challenge=await seal(env,{email,proof,expires:t+900});
    const ip=await mac(env,'ip:'+scope+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
    // Preserve sent receipts. Never requeue an uncertain delivery or an award.
@@ -130,11 +144,13 @@ export async function pilot(request,env){
    check(r?.id===id,'ENTRY_UNAVAILABLE');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'pending'})
   }
   if(path==='/api/mystery-vault/confirm'){
+   check(!instantRow,'PROOF');
    check(e&&valid(b.proof)&&e.expires>t&&!e.confirmed,'PROOF');
    const r=await db.prepare('UPDATE r27_entries SET confirmed=1 WHERE id=? AND sid=? AND proof_hash=? AND confirmed=0 AND expires>? AND expires>unixepoch()').bind(e.id,sid,await mac(env,'proof:'+b.proof),t).run();
    check(r.meta.changes===1,'PROOF');return resp({campaign,open:true,fulfillmentReady:true,rulesReady:true,csrf:s.csrf,state:'confirmed'})
   }
   if(path==='/api/mystery-vault/spin'){
+   check(!instantRow,'CONFIRMATION_REQUIRED');
    check(e?.confirmed===1,'CONFIRMATION_REQUIRED');{
     check(Object.keys(b).length===1&&typeof b.email==='string','BODY');
     const prior=await db.prepare("SELECT a.tier,o.state FROM r27_awards a LEFT JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();
@@ -142,7 +158,7 @@ export async function pilot(request,env){
     await subscriber(env,e,b.email);
    }
    const tier=couponTier(draw());
-   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN (?='live' AND ?!='audiobook') OR ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND "+effectiveHeartbeat(Boolean(env.MV_DELIVERY))+">=? AND "+inStock+" AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
+   await db.prepare("INSERT INTO r27_awards(identity,scope,tier,stock_id,created) SELECT ?,?,?,CASE WHEN (?='live' AND ?!='audiobook') OR ? IN ('story','dossier') THEN NULL ELSE (SELECT s.id FROM r27_stock s WHERE s.scope=? AND s.tier=? AND NOT EXISTS(SELECT 1 FROM r27_awards a WHERE a.stock_id=s.id) ORDER BY s.id LIMIT 1) END,? WHERE EXISTS(SELECT 1 FROM r38_reserved WHERE id=? AND sid=? AND confirmed=1) AND NOT EXISTS(SELECT 1 FROM r27_awards WHERE identity=?) AND (?='qa' OR EXISTS(SELECT 1 FROM r27_gate WHERE id=1 AND open=1 AND rules_ready=1 AND "+effectiveHeartbeat(Boolean(env.MV_DELIVERY))+">=? AND "+"("+availableStock(instantSchema)+")>0 AND NOT EXISTS(SELECT 1 FROM r27_outbox WHERE scope='live' AND state='uncertain'))) ON CONFLICT(identity) DO NOTHING").bind(e.id,scope,tier,scope,tier,tier,scope,tier,now(),e.id,sid,e.id,scope,now()-45).run();
    const a=await db.prepare("SELECT a.tier,o.state FROM r27_awards a LEFT JOIN r27_outbox o ON o.id='reward:'||a.identity WHERE a.identity=?").bind(e.id).first();check(a,'AWARD');
    return resp(publicResult(a))
   }

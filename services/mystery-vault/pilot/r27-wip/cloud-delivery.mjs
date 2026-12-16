@@ -1,4 +1,4 @@
-﻿// Single D1 outbox shared with the existing owner-session dispatcher.
+// Single D1 outbox shared with the existing owner-session dispatcher.
 // Access only via a private service binding or scheduled handler.
 const requireOk=x=>{if(!x)throw Error('invalid delivery')};
 export function unpack(s){
@@ -34,7 +34,8 @@ export async function render(job,inventory){
  requireOk(typeof to==='string'&&to.length<=150&&/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(to));
  if(job.kind==='confirmation'){
   requireOk(/^confirmation:[a-f0-9]{64}$/.test(job.id)&&/^[a-f0-9]{64}$/.test(data.proof));
-  requireOk(data.expires===job.expires&&data.expires>Date.now()/1000+15&&data.expires<=Date.now()/1000+930);
+  requireOk(data.expires===job.expires&&data.expires>Date.now()/1000+15&&data.expires<=Date.now()/1000+(data.instant===true?86430:930));
+  if(data.instant===true)return {to,subject:'Claim your free JayTree audiobook',text:'You won a free copy of Second Draft in the Mystery Vault. Confirm your JayTree Case Files subscription using the Kit email first. Then open this private claim link within 24 hours:\n\nhttps://jaytree-mystery-vault.jaytreebooks.workers.dev/#claim='+data.proof+'\n\nEnter the same email address to claim. No verification code to paste. If you did not request this prize, ignore this email.'};
   return {to,subject:'Your JayTree Mystery Vault verification code',text:'Paste this code into the Vault tab where you requested it. It expires 15 minutes after your request.\n\n'+data.proof+'\n\nIf you did not request this code, ignore this email.'};
  }
  const item=inventory.index.get(job.stock_id);

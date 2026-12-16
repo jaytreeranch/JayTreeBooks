@@ -1,5 +1,5 @@
 import {pilot} from './pilot.mjs';
-import {page,client} from './subscriber-page.mjs';
+import {page,client,instantClient} from './subscriber-page.mjs';
 
 const headers={
  'Cache-Control':'no-store',
@@ -12,7 +12,7 @@ const closed=()=>new Response('Rewards unavailable',{status:503,headers});
 const json=body=>Response.json(body,{headers});
 const offline=()=>json({open:false,fulfillmentReady:false,rulesReady:false});
 const api='/api/mystery-vault/';
-const methods=new Map([['status','GET'],['entry','POST'],['confirm','POST'],['spin','POST']]);
+const methods=new Map([['status','GET'],['entry','POST'],['confirm','POST'],['spin','POST'],['instant','POST'],['claim','POST']]);
 export async function route(request,env){
  const url=new URL(request.url),path=url.pathname;
  const health=path==='/health';
@@ -33,7 +33,8 @@ export async function route(request,env){
     !/^[1-9]\d{0,14}$/.test(env.MV_KIT_FORM_ID)||!env.MV_KIT_FORM_NAME?.trim()||
     /\b(?:qa|test|private)\b/i.test(env.MV_KIT_FORM_NAME)||request.headers.has('X-Pilot-Test'))
     return health?offline():closed();
-  const html=page(env.MV_KIT_FORM_URL,env.MV_RULES_URL);
+  const instant=Boolean(env.MV_DELIVERY)&&['1','drain'].includes(env.MV_INSTANT_SPIN);
+  const html=page(env.MV_KIT_FORM_URL,env.MV_RULES_URL,instant);
   if(path.startsWith(api)){
    if(methods.get(path.slice(api.length))!==request.method)return closed();
    return await pilot(request,env);
@@ -55,14 +56,14 @@ export async function route(request,env){
    return Response.json({campaign:'MV-20261213',live,open:true,fulfillmentReady:true,rulesReady:true},{headers:h});
   }
   const script=path.endsWith('.js');
-  return new Response(script?client:html,{headers:{...headers,
+  return new Response(script?(instant?instantClient:client):html,{headers:{...headers,
    'Content-Type':(script?'application/javascript':'text/html')+'; charset=utf-8'}});
  }catch{return health?offline():closed()}
 }
 export default {async fetch(request,env,ctx){
  const response=await route(request,env);
  if(env.MV_DELIVERY && request.method==='POST' && response.ok &&
-    [api+'entry',api+'spin'].includes(new URL(request.url).pathname)){
+    [api+'entry',api+'spin',api+'instant',api+'claim'].includes(new URL(request.url).pathname)){
   // Only the private binding is called. Never forward caller data or authorization.
   ctx.waitUntil(env.MV_DELIVERY.fetch('https://delivery.internal/drain',{method:'POST'}).catch(()=>{}));
  }

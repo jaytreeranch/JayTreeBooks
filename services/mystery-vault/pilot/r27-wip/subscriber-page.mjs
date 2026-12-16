@@ -6,7 +6,7 @@ function replace(source, pattern, value) {
  if(result===source)throw Error('Template changed');
  return result;
 }
-export function page(form,rules){
+export function page(form,rules,instant=false){
  if(!/^https:\/\/[a-z0-9-]+\.kit\.com\/[\w-]+$/.test(form) ||
     !/^https:\/\/www\.jaytreebooks\.com\/[\w-]+\.html$/.test(rules))throw Error('Missing signup or rules');
  let h=replace(html,/Every eligible entry.*?additional reward\./,
@@ -21,6 +21,7 @@ export function page(form,rules){
   <form id="verify" hidden><label for="proof">3. Paste your Vault code from the second email</label>
   <input id="proof" type="text" required autocomplete="one-time-code" pattern="[a-f0-9]{64}" maxlength="64"><button>VERIFY EMAIL</button></form>
   <label id="again" hidden>Confirm your subscriber email<input id="repeat" type="email" maxlength="150" required></label></div>`);
+ if(instant)h=h.replace('id="steps" hidden><a href=','id="steps" hidden><a id="kit-start" href=').replace('<label for="email">','<label id="email-label" for="email">').replace('I subscribed to JayTree Case Files and want to receive the newsletter.</label>','<span id="consent-text">I subscribed to JayTree Case Files and want to receive the newsletter.</span></label>').replace('<label id="again"','<form id="claim-form" hidden><label for="claim-email">Confirm your subscriber email</label><input id="claim-email" type="email" required autocomplete="email" maxlength="150"><button type="submit">CLAIM FREE AUDIOBOOK</button></form><label id="again"');
  return h.replace('JayTree Mystery Vault - R9A Private Review','JayTree Books | Mystery Vault').replace('One eligible JayTree audiobook, free.','Second Draft, narrated by Vivian Arlow, free.')
   .replace('Newsletter consent is optional. One entry per eligible reader. Full terms must be available before entries open.',
   'Open worldwide to adults 18+ where permitted. One entry per eligible subscriber. Discount codes are reusable and shareable. Free audiobook codes are emailed and work once. Percentage codes work on any of our six individual Payhip audiobooks. The bundle is excluded. The free prize is Second Draft only. Wheel sections are equal in size. Odds are listed above.')
@@ -95,3 +96,19 @@ client=replace(client,'session=s;',`session=s;
   revealAward(l,norm(360-l.mid));return;
  }`);
 export {client};
+
+// Feature-gated UI: normal signups use one action; legacy in-flight entries retain their original controls.
+let fast=client;
+fast=replace(fast,"const colors=","let instantAward=null;const claimToken=/^#claim=([a-f0-9]{64})$/.exec(location.hash)?.[1]||null;if(claimToken)history.replaceState(null,'',location.pathname);const colors=");
+fast=replace(fast,"['new','expired','pending'","['new','pendingSignup','expired','pending'");
+fast=replace(fast,"session=s;","session=s;\n if(claimToken){$('steps').hidden=false;entry.hidden=true;$('verify').hidden=true;$('again').hidden=true;$('kit-start').hidden=true;$('claim-form').hidden=false;btn.disabled=true;notice.textContent='Confirm your Kit subscription, then claim your free audiobook below.';return}\n if(s.state==='pendingSignup'){$('steps').hidden=true;btn.disabled=true;notice.textContent=s.signupReview?'Signup could not be confirmed. Please contact JayTree Books.':'Signup is being processed. Refresh shortly to see your recorded reward.';return}");
+fast=replace(fast,"entry.hidden=!['new','expired'].includes(s.state);","entry.hidden=!['new','expired'].includes(s.state);\n const quick=s.instant&&!s.legacy; $('kit-start').hidden=quick; $('email-label').textContent=quick?'Email address':'Enter the same email address'; $('request').textContent=quick?'SUBSCRIBE & SPIN':'EMAIL MY VAULT CODE'; $('consent-text').textContent=quick?'I want to join JayTree Case Files and receive the newsletter.':'I subscribed to JayTree Case Files and want to receive the newsletter.';");
+fast=replace(fast,"new:'Start with the Kit signup below.'","new:s.instant&&!s.legacy?'Enter your email, subscribe and spin. Check your Kit confirmation email for the free story.':'Start with the Kit signup below.'");
+fast=replace(fast,"const s=await api(action,body);","if(action==='entry'&&session.instant&&!session.legacy){const a=await api('instant',body);instantAward=a;entry.hidden=true;session.state='confirmed';running=false;btn.disabled=false;btn.click();return}\n   const s=await api(action,body);");
+fast=replace(fast,"const a=await api('spin',{email:($('again').hidden?$('email'):$('repeat')).value.trim()});","const a=instantAward||await api('spin',{email:($('again').hidden?$('email'):$('repeat')).value.trim()});instantAward=null;");
+fast=replace(fast,"if(l.id==='audiobook')return !('code' in a)&&['pending','sent'].includes(a.delivery);","if(l.id==='audiobook'){l.requiresClaim=a.requiresClaim===true;l.claimExpired=a.claimExpired===true;return !('code' in a)&&['pending','sent'].includes(a.delivery)}");
+fast=replace(fast,"'Your single-use code will arrive by email. Please keep it private.'","(l.claimExpired?'Your free prize claim has expired. Contact JayTree Books.':l.requiresClaim?'Check your inbox: confirm your newsletter and open the private prize claim link within 24 hours. No code to paste.':'Your single-use code will arrive by email. Please keep it private.')");
+fast=replace(fast,"'Free audiobook won. Check your email for a one-time code.'","(l.requiresClaim?'Free audiobook won. Check your email for the private claim link.':'Free audiobook won. Check your email for a one-time code.')");
+fast=replace(fast,"controller.abort(),8000","controller.abort(),30000");
+fast=replace(fast,"paint(0);close();refresh();","$('claim-form').addEventListener('submit',async e=>{e.preventDefault();if(!claimToken||!session||running||!e.currentTarget.reportValidity())return;running=true;try{const a=await api('claim',{email:$('claim-email').value.trim(),proof:claimToken});if(a.outcome!=='audiobook'||a.requiresClaim!==false)throw Error();$('claim-form').hidden=true;notice.textContent='Prize claimed. Check your email for the private audiobook coupon.'}catch{notice.textContent='Unable to claim. Confirm the Kit subscription, check the email address, and try again before the link expires.'}finally{running=false}});paint(0);close();refresh();");
+export {fast as instantClient};

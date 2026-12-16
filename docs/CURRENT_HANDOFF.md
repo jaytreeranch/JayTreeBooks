@@ -536,3 +536,5 @@ R46 transport correction: pinned Workers date 2025-11-01 lacks fetch_redirect_er
 R46 cloud sender live and independent heartbeat verified after GE78 delivery task stopped. See handoffs/2026-12-15-vault-r46.md. Next immediate signup/spin UX, preserve consent and finite prize protection.
 
 R47 P0 regression: award transaction now uses same authoritative cloud heartbeat as health; legacy owner settle fenced in cloud mode. 15/15 isolated cloud+subscriber tests passed incl stopped-owner real award and stale-cloud rejection; no real emails sent. Rollback public Worker 16672565-c874-47a8-91d5-b0ed9d9a0cdc (contains old spin defect; use only with owner restored if needed). Instant signup UX remains separate.
+
+R47 live cloud award guard fixed; immediate signup candidate locally tested. See handoffs/2026-12-15-vault-r47.md. Public feature not yet active.
