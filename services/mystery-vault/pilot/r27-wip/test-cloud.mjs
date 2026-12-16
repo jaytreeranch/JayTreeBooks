@@ -141,3 +141,16 @@ test('scheduled and immediate service use one ledger with actual bundle and stub
  assert.equal(mail[2].attachments[0].content===gift,true);
  assert.equal(db.prepare("SELECT count(*) n FROM r27_outbox WHERE state='sent'").get().n,2);
 });
+
+ test('transport uses manual redirects and reports only safe status categories',async()=>{
+ const events=[]; const msg={to:'test@example.invalid',subject:'test',text:'fixture'};
+ let calls=0;
+ assert.equal(await transmit('re_fake',msg,id,null,async(url,opts)=>{calls++;assert.equal(opts.redirect,'manual');return new Response(null,{status:302,headers:{location:'https://example.invalid'}})},e=>events.push(e)),false);
+ assert.equal(calls,1);assert.deepEqual(events,[{kind:'http_error',status:302,attempt:1}]);
+ events.length=0;
+ assert.equal(await transmit('re_fake',msg,id,null,async()=>new Response('private provider payload',{status:401}),e=>events.push(e)),false);
+ assert.deepEqual(events,[{kind:'http_error',status:401,attempt:1}]);
+ events.length=0;
+ assert.equal(await transmit('re_fake',msg,id,null,async()=>{throw new DOMException('private exception','TimeoutError')},e=>events.push(e)),false);
+ assert.deepEqual(events,[{kind:'timeout',status:null,attempt:1},{kind:'timeout',status:null,attempt:2}]);
+});

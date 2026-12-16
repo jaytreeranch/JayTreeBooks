@@ -1,22 +1,31 @@
-﻿import {unpack,digest,drain,openInventory,render} from './cloud-delivery.mjs';
+import {unpack,digest,drain,openInventory,render} from './cloud-delivery.mjs';
 const giftHash='eb956562cd2347b2112077582a1bdaf3c0b07c32f1733913fad21e9a5db31e9f';
 const sender='JayTree Books <vault@rewards.jaytreebooks.com>';
 const support='jaytreebooks@gmail.com';
 const check=b=>{if(!b)throw Error('cloud delivery unavailable')};
-export async function transmit(key,message,id,gift,fetcher=fetch){
+export async function transmit(key,message,id,gift,fetcher=fetch,report=()=>{}){
  check(typeof key==='string'&&key.startsWith('re_')&&/^(confirmation|reward):[a-f0-9]{64}$/.test(id));
  const data={from:sender,to:[message.to],reply_to:support,subject:message.subject,text:message.text};
  if(message.gift){
   check(await digest(unpack(gift))===giftHash);
   data.attachments=[{content:gift,filename:'The-Last-Checkout.zip'}];
  }
- const opts={method:'POST',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'Idempotency-Key':'mv46-'+id},body:JSON.stringify(data)};
+ const opts={method:'POST',redirect:'manual',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'Idempotency-Key':'mv46-'+id},body:JSON.stringify(data)};
  for(let i=0;i<2;i++){
   try{
    const response=await fetcher('https://api.resend.com/emails',{...opts,signal:AbortSignal.timeout(8000)});
-   if(response.ok)return /^[a-f0-9-]{36}$/i.test((await response.json()).id);
+   if(response.ok){
+    const valid=/^[a-f0-9-]{36}$/i.test((await response.json()).id);
+    report({kind:valid?'accepted':'invalid_receipt',status:response.status,attempt:i+1});
+    return valid;
+   }
+   // Manual redirects are supported on our pinned Workers compatibility date. Never follow them.
+   report({kind:'http_error',status:response.status,attempt:i+1});
    if(response.status<500)return false;
-  }catch{}
+  }catch(error){
+   const kind=error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'transport_error';
+   report({kind,status:null,attempt:i+1});
+  }
  }
  return false;
 }
@@ -43,7 +52,10 @@ export async function canary(env){
  if(!row)return;
  const address='jaytreebooks@gmail.com';
  const email={to:address,subject:'JayTree Vault cloud delivery test',text:'Private sender test only. No prize was awarded and no coupon is included. The attached reader bundle is for delivery verification.',gift:true};
- const ok=await transmit(key,email,'reward:'+row.nonce,inventory.gift);
+ const diagnostics=[];
+ const ok=await transmit(key,email,'reward:'+row.nonce,inventory.gift,fetch,event=>diagnostics.push(event));
+ // Canary only: numeric statuses and fixed categories, never credentials, recipient or payload.
+ console.info('mv46_canary_transport',JSON.stringify(diagnostics));
  await db.prepare("UPDATE mv_canary SET state=? WHERE id=1 AND state='sending'").bind(ok?'accepted':'uncertain').run();
 }
 async function run(env,scheduled=false){
