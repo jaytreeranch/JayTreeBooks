@@ -38,7 +38,12 @@ class SitewideTests(unittest.TestCase):
                 clean=urlparse(href).path
                 if clean:
                     with self.subTest(page=name,href=href):
-                        self.assertTrue((ROOT/clean).is_file(),href)
+                        if clean == "/":
+                            # Jekyll publishes storefront-home.html at /index.html.
+                            self.assertIn("permalink: /index.html", text("storefront-home.html"))
+                            self.assertIn("{% include_relative home-v2.html %}", text("storefront-home.html"))
+                        else:
+                            self.assertTrue((ROOT/clean.lstrip("/")).is_file(),href)
     def test_book_detail_buy_buttons_are_correct(self):
         for book in BOOKS:
             page=text(book['book_page'])

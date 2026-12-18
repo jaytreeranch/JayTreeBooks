@@ -61,6 +61,11 @@ JSONLD_RE = re.compile(
 SITEMAP_PATHS = [
     ("", "home-v2.html"),
     ("audiobooks.html", "audiobooks.html"),
+    ("merch.html", "merch.html"),
+    ("guides/cold-case-fiction.html", "guides/cold-case-fiction.html"),
+    ("guides/psychological-mystery-stories.html", "guides/psychological-mystery-stories.html"),
+    ("guides/supernatural-suspense.html", "guides/supernatural-suspense.html"),
+    ("guides/unreliable-memory-mysteries.html", "guides/unreliable-memory-mysteries.html"),
     ("books.html", "books.html"),
     ("samples.html", "samples.html"),
     ("series-v2.html", "series-v2.html"),

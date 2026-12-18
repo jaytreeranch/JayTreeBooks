@@ -4,7 +4,7 @@
   const body = document.body;
   const root = body?.dataset?.jtRoot || "";
   const entries = [
-    ["Home", "home-v2.html", "Begin with JayTree Books"],
+    ["Home", "/", "Begin with JayTree Books"],
     ["Merch", "merch.html", "JayTree apparel, mugs and collectible gifts"],
     ["Books", "books.html", "Mystery novels and Hollow Bell novella"],
     ["Audiobooks", "audiobooks.html", "Six Vivian complete audiobooks"],
@@ -29,7 +29,7 @@
       results.replaceChildren();
       for (const [label, path, desc] of shown) {
         const a = document.createElement("a");
-        a.href = root + path;
+        a.href = path === "/" ? (location.protocol === "file:" ? root + "index.html" : "/") : root + path;
         a.textContent = label + " · " + desc;
         results.appendChild(a);
       }

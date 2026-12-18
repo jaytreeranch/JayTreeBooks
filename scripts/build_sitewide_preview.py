@@ -14,7 +14,7 @@ from build_storefront_catalog import words
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data/storefront-catalog.json"
 NAV = [
- ("Home", "home-v2.html", "home"),
+ ("Home", "/", "home"),
  ("Books", "books.html", "books"),
  ("Audiobooks", "audiobooks.html", "audio"),
  ("Merch", "merch.html", "merch"),
@@ -34,9 +34,9 @@ def e(x):
     return html.escape(str(x),quote=True)
 
 def header(page="",root=""):
-    links = "".join(f'<a href="{root}{href}"'+(' aria-current="page"' if tag==page else "")+f'>{name}</a>' for name,href,tag in NAV)
+    links = "".join(f'<a href="{href if href.startswith("/") else root + href}"'+(' aria-current="page"' if tag==page else "")+f'>{name}</a>' for name,href,tag in NAV)
     return f'''<header class="jt-header"><div class="jt-head-inner">
-<a class="jt-brand" href="{root}home-v2.html" aria-label="JayTree Books home">
+<a class="jt-brand" href="/" aria-label="JayTree Books home">
 <img src="{root}icons/icon-192.png" width="61" height="60" alt=""><span>JAYTREE BOOKS</span></a>
 <nav class="jt-nav" aria-label="Primary navigation">{links}</nav>
 <details class="jt-search"><summary aria-label="Search books and pages" title="Search">⌕</summary>
