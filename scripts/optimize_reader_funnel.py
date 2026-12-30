@@ -4,10 +4,10 @@ import re
 
 PAGES = {
     "books/the-hollow-bell.html": {
-        "hook": "Twenty years after Marnie Renner vanished, her remains surface beneath the ice—and her sister comes home to find out who put her there.",
-        "meta": "Twenty years after Marnie Renner vanished, her remains surface beneath the ice in Millbrook Falls. Read Chapter One and continue with Kindle Unlimited.",
-        "og": "Marnie Renner vanished twenty years ago. Now her remains have surfaced beneath the ice, reopening the cold case her sister never escaped.",
-        "twitter": "A twenty-year disappearance becomes a murder investigation when Marnie Renner's remains surface beneath the ice.",
+        "hook": "Twenty years after Marnie Doucette vanished, her remains surface beneath the ice—and her sister comes home to find out who put her there.",
+        "meta": "Twenty years after Marnie Doucette vanished, her remains surface beneath the ice in Millbrook Falls. Read Chapter One and continue with Kindle Unlimited.",
+        "og": "Marnie Doucette vanished twenty years ago. Now her remains have surfaced beneath the ice, reopening the cold case her sister never escaped.",
+        "twitter": "A twenty-year disappearance becomes a murder investigation when Marnie Doucette's remains surface beneath the ice.",
         "trailer_h2": "See the cold case surface beneath the ice.",
         "trailer_copy": "Watch Claire return to Millbrook Falls as a twenty-year disappearance becomes a murder investigation.",
         "read_next": "the-correction.html",
@@ -48,7 +48,7 @@ PAGES = {
         "trailer_copy": "Watch Del return to Sorrel Falls and discover that the bees may know when the story being told is false.",
         "read_next": "the-hollow-bell.html",
         "read_next_title": "If buried family history and small-town silence kept you reading, return to Millbrook Falls next.",
-        "read_next_copy": "In <em>The Hollow Bell</em>, a twenty-year disappearance becomes a murder investigation when Marnie Renner's remains surface beneath the ice.",
+        "read_next_copy": "In <em>The Hollow Bell</em>, a twenty-year disappearance becomes a murder investigation when Marnie Doucette's remains surface beneath the ice.",
         "read_next_button": "Read The Hollow Bell",
     },
     "books/the-correction.html": {
