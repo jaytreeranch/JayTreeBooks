@@ -89,11 +89,13 @@ def legacy_block(name):
     end = "<!-- JAYTREE_" + name + "_END -->"
     return start + source.split(start, 1)[1].split(end, 1)[0] + end
 
-def head(page,title,desc):
+def head(page,title,desc,extra_head=""):
     extra = production_meta(page,title,desc) + "\n" + legacy_block("PWA_HEAD")
     if page == "home":
         extra += "\n" + legacy_block("ORG_SCHEMA") + "\n" + legacy_block("WEBSITE_SCHEMA")
         extra += '<script src="home-links.js" defer></script>'
+    if extra_head:
+        extra += "\n" + extra_head
 
     # Give the above-the-fold featured book cover an early request without
     # preloading the rest of the lazy book shelf.
@@ -111,8 +113,8 @@ def head(page,title,desc):
 <script src="cinematic-site-v2.js" defer></script><script src="storefront-v2.js" defer></script>{watch_script}
 </head>'''
 
-def body(page,title,desc,main):
-    return head(page,title,desc)+f'<body class="jt-cinematic jt-page-{page}" data-jt-root=""><a class="sf-skip" href="#main">Skip to content</a>'+header(page)+f'<main id="main">{main}</main>'+footer(hidden_path=page == "home")+legacy_block('PWA_SCRIPT')+'</body></html>'
+def body(page,title,desc,main,extra_head=""):
+    return head(page,title,desc,extra_head=extra_head)+f'<body class="jt-cinematic jt-page-{page}" data-jt-root=""><a class="sf-skip" href="#main">Skip to content</a>'+header(page)+f'<main id="main">{main}</main>'+footer(hidden_path=page == "home")+legacy_block('PWA_SCRIPT')+'</body></html>'
 
 def newsletter():
     return '''<section class="jt-newsletter" id="case-files"><div class="jt-wrap"><span class="jt-overline">Behind the next clue</span>
@@ -227,6 +229,102 @@ f'''<section class="jt-hero" id="top"><div class="jt-wrap jt-hero-grid">
 <section class="jt-case-feature" id="challenge"><div class="jt-wrap"><span class="jt-overline">Mystery Challenge · Case 001</span><h2>Can you solve the case?</h2><div class="jt-actions"><a class="jt-btn secondary" href="experiences-v2.html">Explore the mysteries</a><a class="jt-text-link" href="https://www.youtube.com/watch?v=643W5-_bLPA">Watch the case →</a></div></div></section>'''+newsletter())
 
 
+def short_mysteries_schema(short_data):
+    origin = "https://jaytreebooks.com/"
+    page_url = origin + "short-mysteries.html"
+    shows = short_data.get("shows", [])
+    series_items = []
+    video_nodes = []
+    for idx, show in enumerate(shows, start=1):
+        slug = show["slug"]
+        show_url = f"{page_url}#{slug}"
+        node = {
+            "@type": "CreativeWorkSeries",
+            "@id": show_url,
+            "name": f"{show['title']} — Short Mystery Season {int(show.get('season_number', 1))}",
+            "description": show["hook"],
+            "genre": ["Mystery", "Psychological thriller", "Short mystery series"],
+            "inLanguage": "en",
+            "url": show.get("playlist_url") or show_url,
+            "publisher": {"@id": origin + "#publisher"},
+            "isBasedOn": {
+                "@type": "Book",
+                "name": show.get("book_title") or show["title"],
+                "url": origin + show["book_page"],
+            },
+        }
+        if show.get("image"):
+            node["image"] = origin + show["image"]
+        elif show.get("episodes") and show["episodes"][0].get("cover"):
+            node["image"] = origin + show["episodes"][0]["cover"]
+        if show.get("playlist_url"):
+            node["sameAs"] = [short_data["channel_url"], show["playlist_url"]]
+        eps = show.get("episodes") or []
+        if eps:
+            ep_refs = []
+            for ep in eps:
+                vid = ep["video_id"]
+                num = int(ep["number"])
+                v_id = f"{page_url}#{slug}-s1e{num:02d}"
+                ep_refs.append({"@id": v_id})
+                v_node = {
+                    "@type": "VideoObject",
+                    "@id": v_id,
+                    "name": f"{ep['title']} | {show['title']} S1 E{num}",
+                    "description": ep["hook"],
+                    "thumbnailUrl": (origin + ep["cover"]) if ep.get("cover") else f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                    "contentUrl": ep["url"],
+                    "embedUrl": f"https://www.youtube.com/embed/{vid}",
+                    "isPartOf": {"@id": show_url},
+                    "publisher": {"@id": origin + "#publisher"},
+                }
+                if ep.get("published"):
+                    v_node["uploadDate"] = ep["published"]
+                video_nodes.append(v_node)
+            node["hasPart"] = ep_refs
+        series_items.append({"@type": "ListItem", "position": idx, "item": node})
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "@id": page_url + "#webpage",
+                "url": page_url,
+                "name": "Short Mysteries on YouTube | Seasons & Episodes | JayTree Books",
+                "description": "Watch The Hollow Bell Season 1 short mystery series on YouTube (@JayTreeBooks) and preview four upcoming realistic live-action mystery seasons.",
+                "isPartOf": {"@id": origin + "#website"},
+                "about": {"@id": origin + "#publisher"},
+                "mainEntity": {"@id": page_url + "#series-list"},
+                "breadcrumb": {"@id": page_url + "#breadcrumb"},
+                "inLanguage": "en",
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": page_url + "#breadcrumb",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "JayTree Books", "item": origin},
+                    {"@type": "ListItem", "position": 2, "name": "Short Mysteries", "item": page_url},
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "@id": page_url + "#series-list",
+                "name": "JayTree Books Short Mysteries Seasons on YouTube",
+                "numberOfItems": len(series_items),
+                "itemListElement": series_items,
+            },
+            *video_nodes,
+        ],
+    }
+    payload = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (
+        "<!-- JAYTREE_SHORT_MYSTERIES_SCHEMA_START -->\n"
+        f'<script type="application/ld+json">{payload}</script>\n'
+        "<!-- JAYTREE_SHORT_MYSTERIES_SCHEMA_END -->"
+    )
+
+
 def short_mysteries(short_data):
     channel_url = e(short_data["channel_url"])
     sub_url = e(short_data["subscribe_url"])
@@ -326,7 +424,8 @@ def short_mysteries(short_data):
 <p>Every upcoming season moves from animation to a <strong>photorealistic live-action look</strong> — 12 standalone episodes per novel (2–3 minutes each), premiering directly on <a class="jt-text-link" href="{channel_url}" target="_blank" rel="noopener noreferrer">{handle}</a>. Release dates are announced on YouTube first.</p>
 <div class="jt-season-detail-grid">{"".join(upcoming_cards)}</div>
 <p class="jt-disclosure-note">Stories by JayTree Books. Episodes are created with AI video tools and AI-generated voices. Visual previews show early realistic look concepts for upcoming seasons; no release dates are implied. <em>The Hollow Bell</em> vertical short mystery series is separate from the <a class="jt-text-link" href="animated-series.html">full-length animated mini-series</a>.</p>
-</div></section>''' + newsletter()
+</div></section>''' + newsletter(),
+        extra_head=legacy_block("ORG_SCHEMA") + "\n" + short_mysteries_schema(short_data),
     )
 
 
