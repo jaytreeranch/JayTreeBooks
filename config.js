@@ -45,7 +45,7 @@ window.JT = {
       "slug": "the-hollow-bell",
       "title": "The Hollow Bell",
       "genre": "A Psychological Mystery Thriller • Supernatural",
-      "description": "Twenty years after Marnie Renner vanished, her remains surface beneath the ice—and a bell tied to old drownings starts ringing again.",
+      "description": "Twenty years after Marnie Doucette vanished, her remains surface beneath the ice—and a bell tied to old drownings starts ringing again.",
       "cover": "images/optimized/the-hollow-bell.webp",
       "chapter": "chapters/book-3-first-chapter.html",
       "audio": "audio/book-3-sample.html",
