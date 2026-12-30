@@ -29,7 +29,7 @@ SEO = {
     },
     "books/the-hollow-bell.html": {
         "title": "The Hollow Bell | Cold-Case Mystery | JayTree Books",
-        "description": "Twenty years after Marnie Renner vanished, her remains surface beneath the ice in Millbrook Falls. Read Chapter One and continue with Kindle Unlimited.",
+        "description": "Twenty years after Marnie Doucette vanished, her remains surface beneath the ice in Millbrook Falls. Read Chapter One and continue with Kindle Unlimited.",
         "video_alt": "The Hollow Bell video preview thumbnail",
     },
     "books/the-absconding.html": {
