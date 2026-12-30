@@ -206,14 +206,24 @@ def home(catalog, short_data):
 <img src="{e(b['cover'])}" alt="{e(b['title'])} {e(b['edition'])} official cover" width="240" height="360" loading="lazy">
 {('<span class="jt-home-edition-badge" aria-hidden="true">'+("Full Novel" if b["edition"]=="Full novel" else "Novella")+'</span>') if b["edition"] in ("Full novel","Novella") else ""}
 <span>{e(b["title"])}{ " · Novella" if b["edition"]=="Novella" else ""}</span></a>''' for b in books)
+    campaign=json.loads((ROOT/'data/campaign.json').read_text(encoding='utf8'))
+    novels={b['slug']:b for b in books if b.get('chapter_page')}
+    featured=novels['the-absconding']
+    schedule=dict(anchor=campaign['rotation_anchor'],zone=campaign['timezone'],
+                  books=[{k:novels[slug][k] for k in ('slug','title','tagline','description','cover','book_page','amazon_url','chapter_page')}
+                         for slug in campaign['rotation']])
+    payload=json.dumps(schedule,ensure_ascii=True,separators=(',',':')).replace('<',r'\u003c')
     return body("home","Psychological Mysteries, Books & Audiobooks","Discover suspense novels, first chapter samples and Vivian audiobooks direct from JayTree Books.",
 f'''<section class="jt-hero" id="top"><div class="jt-wrap jt-hero-grid">
-<div class="jt-opening"><div class="jt-overline">Featured novel · Second Draft</div><h1>What if rehearsal<br><em>changed reality?</em></h1>
-<p>Nora helps people rehearse impossible conversations. Then the rehearsals start changing what actually happens.</p>
-<div class="jt-actions"><a class="jt-btn primary" href="books.html" data-track="storefront_books">Explore the Books</a>
+<div class="jt-opening"><div class="jt-overline">Featured novel &middot; {e(featured['title'])}</div><h1>When the beehives<br><em>fall silent</em></h1>
+<p>{e(featured['description'])}</p>
+<div class="jt-actions"><a class="jt-btn primary" href="{e(featured['amazon_url'])}" data-track="featured_amazon" data-book="{featured['slug']}">View on Amazon</a>
+<a class="jt-btn secondary" href="books.html" data-track="storefront_books">Explore the Books</a>
 <a class="jt-btn secondary" href="audiobooks.html" data-track="storefront_audio">Shop Audiobooks</a></div>
-<a class="jt-text-link" href="chapters/book-1-first-chapter.html">Read Chapter One of Second Draft →</a></div>
-<div class="jt-hero-art"><a href="books/second-draft.html" aria-label="Discover Second Draft"><img src="images/optimized/second-draft.webp" width="300" height="450" alt="Second Draft official cover" fetchpriority="high"></a></div>
+<a class="jt-text-link" href="{e(featured['chapter_page'])}">Read Chapter One of {e(featured['title'])} &rarr;</a></div>
+<div class="jt-hero-art"><a href="{e(featured['book_page'])}" aria-label="Discover {e(featured['title'])}"><img src="{e(featured['cover'])}" width="300" height="450" alt="{e(featured['title'])} official cover" fetchpriority="high"></a></div>
+<script type="application/json" id="weekly-novels">{payload}</script>
+<script src="weekly-novel.js"></script>
 </div></section>
 <section class="jt-listen-strip jt-bundle-offer" id="audiobooks" aria-label="Six-audiobook bundle offer"><div class="jt-wrap"><div><strong>Six complete Vivian audiobooks. Five mysteries. Just $7.99.</strong><span>All six Vivian Arlow editions &middot; save 33% vs. $1.99 each &middot; MP3 + chaptered M4B</span></div><div class="jt-bundle-actions"><a class="jt-btn primary" href="https://shop.jaytreebooks.com/b/8zbFB" data-track="audiobook_bundle_offer" data-placement="home_bundle">Get all six for $7.99</a><a class="jt-text-link" href="audiobooks.html">Shop individual audiobooks</a></div></div></section>
 <section class="jt-section jt-dark" id="books"><div class="jt-wrap"><div class="jt-shelf-heading"><h2>The mystery collection</h2><a class="jt-text-link" href="samples.html">Explore Free Samples →</a></div>

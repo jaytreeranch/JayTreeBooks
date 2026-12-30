@@ -1,3 +1,6 @@
+## 2026-12-30 | Weekly homepage novel
+JayTreeBooks on GE78, JayTreeBooks-rotation-20261230, fix/monday-feature-20261230 from verified main 59807e8a15e19bef8a19bd4736bd50af89613b12. Owner requested deployment. Generated home-v2.html now uses campaign and catalog data via weekly-novel.js with The Absconding fallback. Run build_sitewide_preview.py --write after schedule or catalog changes. No media changes. 120 Python and 83 Node tests passed, 36 pages current. Chrome with playwright-core at 390/1366 passed all five titles, Monday rollover and DST (scripts/qc_weekly_feature.cjs). Existing Monday audit updated. Next verify Pages deployment with live URL argument and record SHA. Rollback by reverting the feature commit. No newsletter sends authorized.
+
 
 ## 2026-12-15: R47 live Kit accepted; website publication
 Provider acceptance and exact downloadable gift PASS; 54/54 backend regression and 8/8 site tests. Backend checkpoint 0a68104d7680984aa1ac234600c636587e492d53 on feature/vault-r47-kit-acceptance. Additive production schema and private renderer verified; public Worker activation follows live website rules verification. No customer test draw, no coupon consumed, no expense. Rollback via R47 drain preserving all claim records.
