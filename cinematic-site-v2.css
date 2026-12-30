@@ -212,3 +212,451 @@ body.jt-modernized .policy-card{min-width:0;max-width:100%;overflow-wrap:anywher
   #listen-tonight .jt-bundle-actions { width: 100%; }
   #listen-tonight .jt-btn { flex: 1 1 12rem; }
 }
+
+/* High-impact YouTube CTA buttons across storefront, Short Mysteries hub, and book detail pages */
+.jt-cinematic .jt-btn.youtube {
+  background: linear-gradient(180deg, #dc2626, #a81515);
+  border-color: #f87171;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(185, 28, 28, 0.36);
+}
+.jt-cinematic .jt-btn.youtube::before {
+  content: "▶";
+  font-size: 0.72em;
+  line-height: 1;
+}
+.jt-cinematic .jt-btn.youtube:hover,
+.jt-cinematic .jt-btn.youtube:focus-visible {
+  filter: brightness(1.1);
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.48);
+}
+
+/* Make existing "Watch on YouTube" buttons stand out clearly on every book page */
+body.jt-modernized .book-actions a[data-track="trailer_youtube"],
+body.jt-modernized .hero-actions a[data-track="series_trailer_youtube"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #dc2626, #a81515) !important;
+  border: 1px solid #f87171 !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(185, 28, 28, 0.4);
+}
+body.jt-modernized .book-actions a[data-track="trailer_youtube"]::before,
+body.jt-modernized .hero-actions a[data-track="series_trailer_youtube"]::before {
+  content: "▶";
+  font-size: 0.78em;
+}
+body.jt-modernized .book-actions a[data-track="trailer_youtube"]:hover,
+body.jt-modernized .book-actions a[data-track="trailer_youtube"]:focus-visible,
+body.jt-modernized .hero-actions a[data-track="series_trailer_youtube"]:hover,
+body.jt-modernized .hero-actions a[data-track="series_trailer_youtube"]:focus-visible {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+body.jt-modernized .video-lite-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: rgba(185, 28, 28, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #ffe4e6 !important;
+  font: 700 0.78rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+body.jt-modernized .video-lite-fallback:hover,
+body.jt-modernized .video-lite-fallback:focus-visible {
+  background: #b91c1c;
+  color: #ffffff !important;
+}
+body.jt-modernized .social-pill[data-social="youtube"] {
+  background: linear-gradient(180deg, #dc2626, #a81515);
+  border-color: #f87171;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+/* Book-page Short Mysteries on YouTube callout */
+body.jt-modernized .jt-book-watch-callout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 28px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 26px auto;
+  padding: 24px 26px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  border-left: 4px solid #dc2626;
+  background: linear-gradient(135deg, rgba(28, 18, 22, 0.96), rgba(8, 19, 25, 0.98));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+body.jt-modernized .jt-book-watch-callout.has-thumb {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+body.jt-modernized .jt-book-watch-callout img {
+  width: 112px;
+  height: 112px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border: 1px solid var(--jt-line);
+  border-radius: 4px;
+  display: block;
+}
+body.jt-modernized .jt-book-watch-callout.is-vertical img {
+  width: 96px;
+  height: 170px;
+  aspect-ratio: 9 / 16;
+  object-position: 50% 50%;
+}
+body.jt-modernized .jt-book-watch-callout h2 {
+  font: 400 1.55rem/1.2 Georgia, serif;
+  color: var(--jt-cream);
+  margin: 6px 0 8px;
+}
+body.jt-modernized .jt-book-watch-callout p {
+  margin: 0 0 14px;
+  color: #d6dbd4;
+  font-size: 0.98rem;
+  line-height: 1.58;
+}
+@media (max-width: 680px) {
+  body.jt-modernized .jt-book-watch-callout,
+  body.jt-modernized .jt-book-watch-callout.has-thumb {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+}
+
+/* Badges for Animated Now Streaming vs Realistic Live-Action Upcoming */
+.jt-watch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font: 700 0.68rem/1.15 Arial, sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+.jt-watch-badge.live {
+  background: #b91c1c;
+  color: #ffffff;
+  border: 1px solid #f87171;
+}
+.jt-watch-badge.realistic {
+  background: rgba(219, 170, 85, 0.16);
+  color: var(--jt-bright);
+  border: 1px solid var(--jt-gold);
+}
+
+/* Homepage Short Mysteries showcase */
+.jt-watch-home {
+  background: linear-gradient(180deg, #0b1921, #061016);
+  border-top: 1px solid var(--jt-line);
+}
+.jt-watch-live-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 32px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  background: linear-gradient(135deg, #161c24, #08131a 60%, #1a1116);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+  margin-bottom: 34px;
+}
+.jt-watch-live-copy h3 {
+  font: 400 clamp(1.8rem, 3vw, 2.55rem)/1.14 Georgia, serif;
+  color: var(--jt-cream);
+  margin: 12px 0 12px;
+}
+.jt-watch-live-copy p {
+  margin: 0 0 14px;
+  max-width: 58ch;
+  color: #d4dad3;
+}
+.jt-watch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 20px;
+  color: var(--jt-bright);
+  font: 700 0.78rem/1.4 Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jt-watch-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.jt-watch-cover-link {
+  display: block;
+  text-decoration: none;
+  color: var(--jt-cream);
+  transition: transform 0.16s;
+}
+.jt-watch-cover-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border: 1px solid rgba(219, 170, 85, 0.55);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+.jt-watch-cover-link span {
+  display: block;
+  margin-top: 8px;
+  font: 700 0.7rem/1.3 Arial, sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--jt-bright);
+  text-align: center;
+}
+.jt-watch-cover-link:hover {
+  transform: translateY(-3px);
+}
+.jt-watch-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.jt-watch-subhead h3 {
+  font: 400 clamp(1.45rem, 2.4vw, 2rem)/1.2 Georgia, serif;
+  color: var(--jt-cream);
+  margin: 0;
+}
+.jt-watch-subhead p {
+  margin: 4px 0 0;
+  color: #c7cfc7;
+  font-size: 0.96rem;
+}
+.jt-watch-upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.jt-season-preview-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  background: #0d1d25;
+  border: 1px solid var(--jt-line);
+  overflow: hidden;
+  container-type: inline-size;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.jt-season-preview-card:has(a.jt-card-link) {
+  position: relative;
+}
+.jt-season-preview-card a.jt-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.jt-season-preview-card:has(a.jt-card-link:hover) {
+  transform: translateY(-3px);
+  border-color: var(--jt-gold);
+}
+.jt-season-preview-card:has(a.jt-card-link:focus-visible) {
+  outline: 3px solid #ffe1a1;
+  outline-offset: 3px;
+}
+.jt-season-preview-card a.jt-card-link:focus-visible {
+  outline: none;
+}
+.jt-season-preview-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.jt-season-preview-card > header {
+  padding: 16px 18px 6px;
+}
+.jt-season-preview-card h4 {
+  font: 400 1.35rem/1.2 Georgia, serif;
+  margin: 10px 0 0;
+}
+.jt-season-preview-card h4 a {
+  color: var(--jt-cream) !important;
+  text-decoration: none;
+}
+.jt-season-preview-card > p {
+  padding: 0 18px 14px;
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: #c5cdc6;
+}
+.jt-season-preview-card > .jt-card-footer {
+  padding: 0 18px 18px;
+  font: 700 0.7rem/1.3 Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--jt-bright);
+}
+
+/* Dedicated Short Mysteries hub (short-mysteries.html) */
+.jt-ep-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 26px;
+}
+.jt-ep-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  background: #0d1d25;
+  border: 1px solid var(--jt-line);
+  overflow: hidden;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.jt-ep-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--jt-gold);
+}
+.jt-ep-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #060d11;
+}
+.jt-ep-card > header {
+  padding: 18px 20px 8px;
+}
+.jt-ep-card > header small {
+  display: block;
+  color: var(--jt-gold);
+  font: 700 0.7rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.jt-ep-card > header h3 {
+  font: 400 1.4rem/1.22 Georgia, serif;
+  color: var(--jt-cream);
+  margin: 8px 0 0;
+}
+.jt-ep-card > p {
+  padding: 0 20px 16px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: #c5cdc6;
+}
+.jt-ep-card > .jt-card-footer {
+  padding: 0 20px 20px;
+}
+.jt-ep-card > .jt-card-footer .jt-btn {
+  width: 100%;
+}
+.jt-upcoming-tracker {
+  margin-top: 28px;
+  padding: 24px 26px;
+  border: 1px solid var(--jt-line);
+  background: linear-gradient(135deg, #12252e, #08141b);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.jt-upcoming-tracker h3 {
+  font: 400 1.45rem/1.25 Georgia, serif;
+  margin: 4px 0 6px;
+  color: var(--jt-cream);
+}
+.jt-upcoming-tracker p {
+  margin: 0;
+  max-width: 60ch;
+}
+.jt-season-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 28px;
+}
+.jt-season-detail-card {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  background: #0d1d25;
+  border: 1px solid var(--jt-line);
+  overflow: hidden;
+  scroll-margin-top: 96px;
+}
+.jt-season-detail-card > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.jt-season-detail-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jt-season-detail-body h3 {
+  font: 400 1.65rem/1.18 Georgia, serif;
+  color: var(--jt-cream);
+  margin: 2px 0 0;
+}
+.jt-season-detail-body p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+.jt-season-specs {
+  font: 700 0.74rem/1.4 Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jt-bright);
+}
+.jt-season-detail-body .jt-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.jt-disclosure-note {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--jt-line);
+  color: var(--jt-muted);
+  font: 400 0.88rem/1.6 Arial, sans-serif;
+}
+
+@media (max-width: 1080px) {
+  .jt-watch-upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jt-season-detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .jt-watch-live-card { grid-template-columns: 1fr; }
+  .jt-ep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .jt-watch-upcoming-grid { grid-template-columns: 1fr; }
+  .jt-ep-grid { grid-template-columns: 1fr; }
+  .jt-season-detail-card { grid-template-columns: 1fr; }
+  .jt-season-detail-card > img { max-height: 300px; }
+}

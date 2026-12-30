@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 root = Path(sys.argv[1])
 origin = "https://jaytreebooks.com/"
 pages = ["index.html", "books.html", "audiobooks.html", "samples.html",
-         "series-v2.html", "news-v2.html", "experiences-v2.html"]
+         "short-mysteries.html", "series-v2.html", "news-v2.html", "experiences-v2.html"]
 
 class References(HTMLParser):
     def __init__(self):

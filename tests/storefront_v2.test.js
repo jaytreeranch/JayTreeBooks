@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const html = name => fs.readFileSync(path.join(root, name), 'utf8');
-const pages = ['home-v2.html', 'books.html', 'audiobooks.html', 'samples.html', 'series-v2.html', 'news-v2.html', 'experiences-v2.html'];
+const pages = ['home-v2.html', 'books.html', 'audiobooks.html', 'samples.html', 'short-mysteries.html', 'series-v2.html', 'news-v2.html', 'experiences-v2.html'];
 const offers = [
   ['second-draft', 'GejHn', 'audio/book-1-sample.html', 'B0HFYQ9KGV'],
   ['the-hollow-year', 'Zf7tv', 'audio/book-2-sample.html', 'B0HFXF8MTP'],
@@ -88,7 +88,7 @@ test('all new pages use real book covers and avoid invented mockup image assets'
   for (const file of pages) {
     const page = html(file);
     for (const match of page.matchAll(/<img[^>]+src="([^"]+)"/g)) {
-      assert.ok(/^(images\/(?:optimized|upcoming|interactive)\/[a-zA-Z0-9._-]+\.webp|icons\/icon-192\.png)$/.test(match[1]), match[1]);
+      assert.ok(/^(images\/(?:optimized|upcoming|interactive|short-mysteries)\/[a-zA-Z0-9._-]+\.webp|icons\/icon-192\.png)$/.test(match[1]), match[1]);
     }
   }
 });

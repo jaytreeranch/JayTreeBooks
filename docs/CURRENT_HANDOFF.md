@@ -1,4 +1,7 @@
 
+## 2026-12-29: Short Mysteries YouTube hub, homepage showcase, book-page YouTube CTAs & auto-sync
+[Handoff](handoffs/2026-12-29-short-mysteries-youtube-hub.md). Candidate branch `feat/micro-drama-youtube-hub-20261229` from `origin/main` (`61cd621`). Added homepage `#short-mysteries` showcase (live *The Hollow Bell* Season 1 Episodes 1–3 + four upcoming realistic live-action seasons with photorealistic stills), dedicated `short-mysteries.html` hub (kept separate from `animated-series.html`), upgraded crimson "Watch on YouTube" buttons + Short Mystery callouts on all five novel pages, and extended `scripts/sync_youtube_uploads.py` + `short-mysteries.js` to auto-sync future episodes from `@JayTreeBooks` via `data/youtube-sync.json` (excluding vote/trailer videos). Local checks PASS: 120 Python tests, 83 Node tests, all 5 generator checks, and simulated `qc_published_storefront.py`. NOT merged or deployed live; awaits owner review and PR validation. Rollback: revert isolated branch.
+
 ## 2026-12-15: R47 live Kit accepted; website publication
 Provider acceptance and exact downloadable gift PASS; 54/54 backend regression and 8/8 site tests. Backend checkpoint 0a68104d7680984aa1ac234600c636587e492d53 on feature/vault-r47-kit-acceptance. Additive production schema and private renderer verified; public Worker activation follows live website rules verification. No customer test draw, no coupon consumed, no expense. Rollback via R47 drain preserving all claim records.
 
