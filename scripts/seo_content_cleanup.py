@@ -66,6 +66,7 @@ SITEMAP_PATHS = [
     ("series-v2.html", "series-v2.html"),
     ("news-v2.html", "news-v2.html"),
     ("experiences-v2.html", "experiences-v2.html"),
+    ("short-mysteries.html", "short-mysteries.html"),
     ("upcoming-books.html", "upcoming-books.html"),
     ("reading-guides.html", "reading-guides.html"),
     ("audio/book-6-sample.html", "audio/book-6-sample.html"),

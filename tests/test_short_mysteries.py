@@ -48,6 +48,15 @@ class ShortMysteriesTests(unittest.TestCase):
         self.assertIn("photorealistic live-action look", page)
         self.assertIn("AI video tools", page)
         self.assertEqual(page.count("<footer"), 1)
+        # Verify valid JSON-LD structured data for Google & AI search discovery
+        self.assertIn("JAYTREE_SHORT_MYSTERIES_SCHEMA_START", page)
+        block = page.split("JAYTREE_SHORT_MYSTERIES_SCHEMA_START -->", 1)[1].split("<!-- JAYTREE_SHORT_MYSTERIES_SCHEMA_END", 1)[0]
+        raw_json = block.split('<script type="application/ld+json">', 1)[1].split("</script>", 1)[0]
+        schema = json.loads(raw_json)
+        types = {node.get("@type") for node in schema["@graph"]}
+        self.assertTrue({"WebPage", "BreadcrumbList", "ItemList", "VideoObject"}.issubset(types))
+        video_ids = {node["embedUrl"].rsplit("/", 1)[-1] for node in schema["@graph"] if node.get("@type") == "VideoObject"}
+        self.assertTrue({"kItvoy6R9Ss", "ETkZanOrWRU", "zexZ0LL8iLI"}.issubset(video_ids))
 
     def test_book_pages_have_prominent_youtube_buttons_and_short_mystery_callouts(self):
         css = (ROOT / "cinematic-site-v2.css").read_text(encoding="utf-8")
