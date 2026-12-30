@@ -502,7 +502,7 @@ body.jt-modernized .jt-book-watch-callout p {
   line-height: 1.55;
   color: #c5cdc6;
 }
-.jt-season-preview-card > footer {
+.jt-season-preview-card > .jt-card-footer {
   padding: 0 18px 18px;
   font: 700 0.7rem/1.3 Arial, sans-serif;
   letter-spacing: 0.1em;
@@ -559,10 +559,10 @@ body.jt-modernized .jt-book-watch-callout p {
   line-height: 1.58;
   color: #c5cdc6;
 }
-.jt-ep-card > footer {
+.jt-ep-card > .jt-card-footer {
   padding: 0 20px 20px;
 }
-.jt-ep-card > footer .jt-btn {
+.jt-ep-card > .jt-card-footer .jt-btn {
   width: 100%;
 }
 .jt-upcoming-tracker {
@@ -630,7 +630,7 @@ body.jt-modernized .jt-book-watch-callout p {
   text-transform: uppercase;
   color: var(--jt-bright);
 }
-.jt-season-detail-body footer {
+.jt-season-detail-body .jt-card-footer {
   margin-top: auto;
   padding-top: 10px;
   display: flex;

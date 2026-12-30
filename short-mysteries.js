@@ -66,7 +66,8 @@
       : `Watch Episode ${num} on @JayTreeBooks and subscribe for the next part.`;
     article.appendChild(p);
 
-    const footer = document.createElement("footer");
+    const footer = document.createElement("div");
+    footer.className = "jt-card-footer";
     const a = document.createElement("a");
     a.className = "jt-btn youtube";
     a.href = href;

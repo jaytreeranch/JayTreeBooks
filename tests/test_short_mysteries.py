@@ -30,6 +30,8 @@ class ShortMysteriesTests(unittest.TestCase):
             self.assertTrue((ROOT / img).is_file(), img)
         for slug in ("the-absconding", "the-hollow-year", "second-draft", "the-correction"):
             self.assertIn(f'href="short-mysteries.html#{slug}"', home)
+        # Keep exactly one <footer> so pwa.js attaches Install App only to the site footer
+        self.assertEqual(home.count("<footer"), 1)
 
     def test_short_mysteries_hub_is_complete_and_distinct_from_animated_series(self):
         page = (ROOT / "short-mysteries.html").read_text(encoding="utf-8")
@@ -45,6 +47,7 @@ class ShortMysteriesTests(unittest.TestCase):
         self.assertIn('href="animated-series.html"', page)
         self.assertIn("photorealistic live-action look", page)
         self.assertIn("AI video tools", page)
+        self.assertEqual(page.count("<footer"), 1)
 
     def test_book_pages_have_prominent_youtube_buttons_and_short_mystery_callouts(self):
         css = (ROOT / "cinematic-site-v2.css").read_text(encoding="utf-8")

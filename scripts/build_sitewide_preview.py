@@ -168,7 +168,7 @@ def home_short_mysteries_section(short_data):
 <header><span class="jt-watch-badge realistic">{e(s['visual_badge'])}</span>
 <h4><a class="jt-card-link" href="short-mysteries.html#{e(s['slug'])}">{e(s['title'])}</a></h4></header>
 <p>{e(s['hook'])}</p>
-<footer>Season 1 · {int(s['planned_episodes'])} episodes · See season details →</footer></article>'''
+<div class="jt-card-footer">Season 1 · {int(s['planned_episodes'])} episodes · See season details →</div></article>'''
         for s in upcoming
     )
     return f'''<section class="jt-section jt-watch-home" id="short-mysteries"><div class="jt-wrap">
@@ -247,7 +247,7 @@ def short_mysteries(short_data):
 <img src="{e(img_src)}" alt="{e(live_show['title'])} Season 1 Episode {num}: {e(ep['title'])}" width="540" height="960" loading="lazy" decoding="async">
 <header><small>{e(ep_label)}</small><h3>{e(ep['title'])}</h3></header>
 <p>{e(ep['hook'])}</p>
-<footer><a class="jt-btn youtube" href="{e(ep['url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_episode_click" data-book="{e(live_show['slug'])}" data-placement="watch_hub_s1e{num:02d}">Watch Ep {num} on YouTube</a></footer></article>''')
+<div class="jt-card-footer"><a class="jt-btn youtube" href="{e(ep['url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_episode_click" data-book="{e(live_show['slug'])}" data-placement="watch_hub_s1e{num:02d}">Watch Ep {num} on YouTube</a></div></article>''')
 
     next_num = (int(latest_ep["number"]) + 1) if latest_ep else 1
     next_copy = (
@@ -266,10 +266,10 @@ def short_mysteries(short_data):
   <h3>{e(s['title'])}</h3>
   <div class="jt-season-specs">Season 1 · {int(s['planned_episodes'])} episodes · {e(s['episode_length'])} · {e(s['order_note'])}</div>
   <p>{e(s['hook'])}</p>
-  <footer>
+  <div class="jt-card-footer">
     <a class="jt-btn youtube" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-sm-upcoming-cta="1" data-track="short_mysteries_youtube_subscribe" data-book="{slug}" data-placement="watch_hub_upcoming_{slug}">Subscribe for Episode 1</a>
     <a class="jt-text-link" href="{e(s['book_page'])}">Explore the novel →</a>
-  </footer>
+  </div>
 </div></article>''')
 
     latest_link_html = (
