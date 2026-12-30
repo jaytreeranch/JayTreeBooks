@@ -27,6 +27,22 @@ BOOKS = {
     "the-correction": "The Correction",
 }
 BOOK_EXCLUDE_TERMS = ("short", "teaser", "audiobook", "chapter", "reading", "read aloud", "first chapter", "reel")
+SHORT_MYSTERY_EXCLUDE_TERMS = (
+    "vote",
+    "animated vs",
+    "realistic test",
+    "official trailer",
+    "book trailer",
+    "audiobook",
+    "teaser",
+    "sneak peek",
+    "chapter",
+)
+SHORT_MYSTERY_EP_RE = re.compile(
+    r"(?:\bs(?:eason)?\s*0*(\d+)\s*[\s,.:|/-]*e(?:p(?:isode)?)?\s*0*(\d+)\b|\bepisode\s*0*(\d+)\b)",
+    flags=re.I,
+)
+SHORTS_URL = "https://youtube.com/shorts/{video_id}"
 ATOM = "http://www.w3.org/2005/Atom"
 YT = "http://www.youtube.com/xml/schemas/2015"
 
@@ -88,6 +104,7 @@ def _load_registry(channel_id: str) -> dict:
     data.setdefault("sync_started_at", datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"))
     data.setdefault("books", {})
     data.setdefault("mystery_cases", {})
+    data.setdefault("short_mysteries", {})
     return data
 
 
@@ -98,8 +115,36 @@ def _is_after_cutoff(entry: dict, registry: dict) -> bool:
         return False
 
 
+def _parse_short_mystery(title: str) -> tuple[str, int, int] | None:
+    """Match serialized short-mystery episode uploads without catching vote videos or trailers."""
+    lowered = title.casefold()
+    if any(term in lowered for term in SHORT_MYSTERY_EXCLUDE_TERMS):
+        return None
+    matched_slug = None
+    for slug, book_title in BOOKS.items():
+        if book_title.casefold() in lowered:
+            matched_slug = slug
+            break
+    if not matched_slug:
+        return None
+    match = SHORT_MYSTERY_EP_RE.search(title)
+    if not match:
+        return None
+    if match.group(1) and match.group(2):
+        season = int(match.group(1))
+        episode = int(match.group(2))
+    else:
+        season = 1
+        episode = int(match.group(3))
+    if season <= 0 or episode <= 0:
+        return None
+    return matched_slug, season, episode
+
+
 def _is_book_feature(entry: dict, book_title: str) -> bool:
     lowered = entry["title"].casefold()
+    if _parse_short_mystery(entry["title"]) is not None:
+        return False
     if book_title.casefold() not in lowered or any(term in lowered for term in BOOK_EXCLUDE_TERMS):
         return False
     duration = _duration_seconds(entry["video_id"])
@@ -153,9 +198,33 @@ def _update_registry(registry: dict, entries: list[dict]) -> bool:
 
     books = registry.setdefault("books", {})
     cases = registry.setdefault("mystery_cases", {})
+    short_mysteries = registry.setdefault("short_mysteries", {})
 
     for entry in reversed(eligible):
         title = entry["title"]
+        parsed_ep = _parse_short_mystery(title)
+        if parsed_ep is not None:
+            show_slug, season_num, ep_num = parsed_ep
+            show_bucket = short_mysteries.setdefault(show_slug, {"title": BOOKS[show_slug], "seasons": {}})
+            seasons = show_bucket.setdefault("seasons", {})
+            season_bucket = seasons.setdefault(str(season_num), {"episodes": []})
+            existing_eps = season_bucket.setdefault("episodes", [])
+            by_num = {int(item["episode"]): dict(item) for item in existing_eps if item.get("episode")}
+            prev = by_num.get(ep_num, {})
+            merged = dict(prev)
+            merged.update({
+                "episode": ep_num,
+                "video_id": entry["video_id"],
+                "title": title,
+                "url": SHORTS_URL.format(video_id=entry["video_id"]),
+                "published": entry["published"],
+            })
+            by_num[ep_num] = merged
+            season_bucket["episodes"] = [by_num[n] for n in sorted(by_num)]
+            season_bucket["episode_count"] = len(season_bucket["episodes"])
+            season_bucket["latest_episode"] = season_bucket["episodes"][-1]
+            continue
+
         for slug, book_title in BOOKS.items():
             if _is_book_feature(entry, book_title):
                 entry_with_duration = dict(entry)

@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "data/storefront-catalog.json"
+      - "data/short-mysteries.json"
       - "scripts/build_storefront_catalog.py"
       - "scripts/build_sitewide_preview.py"
       - "scripts/build_audiobook_details.py"

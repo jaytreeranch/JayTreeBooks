@@ -82,5 +82,49 @@
       "published": "2026-09-07T04:56:22+00:00",
       "duration_seconds": 0
     }
+  },
+  "short_mysteries": {
+    "the-hollow-bell": {
+      "title": "The Hollow Bell",
+      "seasons": {
+        "1": {
+          "episode_count": 3,
+          "latest_episode": {
+            "episode": 3,
+            "video_id": "zexZ0LL8iLI",
+            "title": "She Didn't Fall. Somebody Hit Her | The Hollow Bell S1 E3",
+            "url": "https://youtube.com/shorts/zexZ0LL8iLI",
+            "published": "2026-12-27T01:52:10+00:00",
+            "cover": "images/short-mysteries/hbs-s1e03-cover.webp"
+          },
+          "episodes": [
+            {
+              "episode": 1,
+              "video_id": "kItvoy6R9Ss",
+              "title": "She Was Wearing My Coat | The Hollow Bell S1 E1",
+              "url": "https://youtube.com/shorts/kItvoy6R9Ss",
+              "published": "2026-12-27T01:51:00+00:00",
+              "cover": "images/short-mysteries/hbs-s1e01-cover.webp"
+            },
+            {
+              "episode": 2,
+              "video_id": "ETkZanOrWRU",
+              "title": "Somebody Put Her in That Water | The Hollow Bell S1 E2",
+              "url": "https://youtube.com/shorts/ETkZanOrWRU",
+              "published": "2026-12-27T01:51:30+00:00",
+              "cover": "images/short-mysteries/hbs-s1e02-cover.webp"
+            },
+            {
+              "episode": 3,
+              "video_id": "zexZ0LL8iLI",
+              "title": "She Didn't Fall. Somebody Hit Her | The Hollow Bell S1 E3",
+              "url": "https://youtube.com/shorts/zexZ0LL8iLI",
+              "published": "2026-12-27T01:52:10+00:00",
+              "cover": "images/short-mysteries/hbs-s1e03-cover.webp"
+            }
+          ]
+        }
+      }
+    }
   }
 }

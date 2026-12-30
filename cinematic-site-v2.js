@@ -5,6 +5,7 @@
   const root = body?.dataset?.jtRoot || "";
   const entries = [
     ["Home", "home-v2.html", "Begin with JayTree Books"],
+    ["Short Mysteries", "short-mysteries.html", "Watch serialized mystery shorts on YouTube — Season 1 streaming now and upcoming realistic seasons"],
     ["Merch", "merch.html", "JayTree apparel, mugs and collectible gifts"],
     ["Books", "books.html", "Mystery novels and Hollow Bell novella"],
     ["Audiobooks", "audiobooks.html", "Six Vivian complete audiobooks"],

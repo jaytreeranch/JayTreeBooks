@@ -13,10 +13,13 @@ from build_storefront_catalog import words
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data/storefront-catalog.json"
+SHORT_MYSTERIES = ROOT / "data/short-mysteries.json"
+YOUTUBE_SYNC = ROOT / "data/youtube-sync.json"
 NAV = [
  ("Home", "home-v2.html", "home"),
  ("Books", "books.html", "books"),
  ("Audiobooks", "audiobooks.html", "audio"),
+ ("Short Mysteries", "short-mysteries.html", "watch"),
  ("Merch", "merch.html", "merch"),
  ("The Series", "series-v2.html", "series"),
  ("Samples", "samples.html", "samples"),
@@ -49,7 +52,7 @@ def header(page="",root=""):
 
 def footer(root="", hidden_path=False):
     links=[
-        ("Books","books.html"),("Audiobooks","audiobooks.html"),("Merch","merch.html"),("Free samples","samples.html"),
+        ("Books","books.html"),("Audiobooks","audiobooks.html"),("Short Mysteries","short-mysteries.html"),("Merch","merch.html"),("Free samples","samples.html"),
         ("Series","series-v2.html"),("Reading guides","reading-guides.html"),
         ("Videos & challenge","experiences-v2.html"),("Case Files","case-files.html"),
         ("About","about.html"),("Privacy","privacy.html"),("Terms","terms.html")
@@ -70,8 +73,8 @@ ANALYTICS = '<script>\n// Analytics is only loaded on production host, never loc
 def production_meta(page, title, description):
     origin = "https://jaytreebooks.com/"
     routes = {"home": "", "series": "series-v2.html", "news": "news-v2.html",
-              "experiences": "experiences-v2.html", "books": "books.html",
-              "audio": "audiobooks.html", "samples": "samples.html"}
+              "experiences": "experiences-v2.html", "watch": "short-mysteries.html",
+              "books": "books.html", "audio": "audiobooks.html", "samples": "samples.html"}
     url = origin + routes[page]
     return (f'<link rel="canonical" href="{url}">\n'
             f'<meta property="og:url" content="{url}"><meta property="og:type" content="website">\n'
@@ -96,6 +99,7 @@ def head(page,title,desc):
     # preloading the rest of the lazy book shelf.
     hero_preload = ('<link rel="preload" as="image" href="images/optimized/second-draft.webp" fetchpriority="high">\n'
                     if page == "home" else "")
+    watch_script = '<script src="short-mysteries.js" defer></script>' if page in ("home", "watch") else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow"><meta name="theme-color" content="#061116">
@@ -104,7 +108,7 @@ def head(page,title,desc):
 <link rel="stylesheet" href="cinematic-site-v2.css">{extra}
 {ANALYTICS}
 <script src="tracking.js" defer></script>
-<script src="cinematic-site-v2.js" defer></script><script src="storefront-v2.js" defer></script>
+<script src="cinematic-site-v2.js" defer></script><script src="storefront-v2.js" defer></script>{watch_script}
 </head>'''
 
 def body(page,title,desc,main):
@@ -119,7 +123,80 @@ def newsletter():
 def media_card(url,img,label,title,desc):
     return f'<a class="jt-media-tile" href="{e(url)}"><img src="{e(img)}" alt="{e(title)} artwork" loading="lazy" decoding="async"><div><small>{e(label)}</small><h3>{e(title)}</h3><p>{e(desc)}</p><span>Explore →</span></div></a>'
 
-def home(catalog):
+def load_short_mysteries():
+    data = json.loads(SHORT_MYSTERIES.read_text(encoding="utf-8"))
+    sync = json.loads(YOUTUBE_SYNC.read_text(encoding="utf-8")) if YOUTUBE_SYNC.exists() else {}
+    synced_shows = (sync.get("short_mysteries") or {}) if isinstance(sync, dict) else {}
+    for show in data.get("shows", []):
+        slug = show["slug"]
+        by_num = {int(ep["number"]): dict(ep) for ep in show.get("episodes", [])}
+        synced_s1 = ((synced_shows.get(slug) or {}).get("seasons") or {}).get("1") or {}
+        for item in synced_s1.get("episodes") or []:
+            num = int(item.get("episode") or item.get("number") or 0)
+            if num <= 0 or not item.get("video_id"):
+                continue
+            if num not in by_num:
+                raw_title = str(item.get("title") or "").split("|")[0].strip() or f"Episode {num}"
+                by_num[num] = {
+                    "number": num,
+                    "video_id": item["video_id"],
+                    "url": item.get("url") or f"https://youtube.com/shorts/{item['video_id']}",
+                    "title": raw_title,
+                    "hook": f"Watch Season 1, Episode {num} on @JayTreeBooks and subscribe for the next episode.",
+                    "published": item.get("published") or "",
+                }
+        show["episodes"] = [by_num[k] for k in sorted(by_num)]
+    return data
+
+
+def home_short_mysteries_section(short_data):
+    channel_sub = e(short_data["subscribe_url"])
+    shows = short_data["shows"]
+    live_show = next(s for s in shows if s["status"] == "streaming")
+    upcoming = [s for s in shows if s["status"] != "streaming"]
+    live_eps = live_show.get("episodes", [])
+    planned = int(live_show.get("planned_episodes", 20))
+    cover_strip = "".join(
+        f'''<a class="jt-watch-cover-link" href="{e(ep['url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_episode_click" data-book="{e(live_show['slug'])}" data-placement="home_ep_{ep['number']:02d}">
+<img src="{e(ep['cover'])}" alt="{e(live_show['title'])} Season 1 Episode {ep['number']} cover" width="540" height="960" loading="lazy" decoding="async">
+<span>Watch Ep {ep['number']} →</span></a>'''
+        for ep in live_eps[:3] if ep.get("cover")
+    )
+    upcoming_cards = "".join(
+        f'''<article class="jt-season-preview-card" data-sm-upcoming="{e(s['slug'])}">
+<img src="{e(s['image'])}" alt="{e(s['image_alt'])}" width="424" height="424" loading="lazy" decoding="async">
+<header><span class="jt-watch-badge realistic">{e(s['visual_badge'])}</span>
+<h4><a class="jt-card-link" href="short-mysteries.html#{e(s['slug'])}">{e(s['title'])}</a></h4></header>
+<p>{e(s['hook'])}</p>
+<footer>Season 1 · {int(s['planned_episodes'])} episodes · See season details →</footer></article>'''
+        for s in upcoming
+    )
+    return f'''<section class="jt-section jt-watch-home" id="short-mysteries"><div class="jt-wrap">
+<div class="jt-shelf-heading"><div><span class="jt-overline">Watch on YouTube · {e(short_data['channel_handle'])}</span><h2>Short Mysteries — serialized in 1–3 minute episodes.</h2></div><a class="jt-text-link" href="short-mysteries.html" data-track="short_mysteries_hub" data-placement="home_header">Full Season &amp; Episode Guide →</a></div>
+<div class="jt-watch-live-card">
+  <div class="jt-watch-live-copy">
+    <span class="jt-watch-badge live">{e(live_show['visual_badge'])}</span>
+    <h3>{e(live_show['title'])} · Season 1</h3>
+    <p>{e(live_show['hook'])}</p>
+    <div class="jt-watch-meta"><span data-sm-count="{e(live_show['slug'])}" data-sm-planned="{planned}">{len(live_eps)} of {planned} episodes live now</span><span>{e(live_show['episode_length'])}</span><span>{e(live_show['cadence'])}</span></div>
+    <div class="jt-actions">
+      <a class="jt-btn youtube" href="{e(live_show['playlist_url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_playlist" data-book="{e(live_show['slug'])}" data-placement="home_watch_playlist">Watch Season 1 on YouTube</a>
+      <a class="jt-btn primary" href="{channel_sub}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_subscribe" data-placement="home_subscribe">Subscribe on YouTube</a>
+      <a class="jt-btn secondary" href="short-mysteries.html" data-track="short_mysteries_hub" data-placement="home_details">All Seasons &amp; Episodes</a>
+    </div>
+  </div>
+  <div class="jt-watch-covers" aria-label="The Hollow Bell Season 1 live episodes">{cover_strip}</div>
+</div>
+<div class="jt-watch-subhead">
+  <div><h3>Upcoming seasons — shifting to a realistic live-action look</h3>
+  <p>After <em>The Hollow Bell</em> Season 1 wraps, four standalone mystery seasons arrive on <strong>{e(short_data['channel_handle'])}</strong> in a cinematic, realistic style — not animated.</p></div>
+  <a class="jt-text-link" href="short-mysteries.html#upcoming-seasons" data-track="short_mysteries_hub" data-placement="home_upcoming">See all upcoming season details →</a>
+</div>
+<div class="jt-watch-upcoming-grid">{upcoming_cards}</div>
+</div></section>'''
+
+
+def home(catalog, short_data):
     books=[x for x in catalog["books"] if x["book_status"]=="published"]
     audio_count=sum(book["audiobook_status"] == "available" for book in books)
     ku_count=sum(book.get("kindle_unlimited") is True for book in books)
@@ -145,8 +222,112 @@ f'''<section class="jt-hero" id="top"><div class="jt-wrap jt-hero-grid">
 <a href="mystery-books.html">New mystery books &amp; thrillers</a>
 <a href="kindle-unlimited-mystery-books.html">{ku_count} Kindle Unlimited editions</a>
 </nav></div></section>
+{home_short_mysteries_section(short_data)}
 <section class="jt-listen-strip jt-bundle-offer" id="merchandise" aria-label="JayTree collectible merchandise"><div class="jt-wrap"><div><strong>The mystery continues beyond the page.</strong><span>Apparel, coffee mugs and collectible stickers &middot; Browse prices &middot; Made to order</span></div><div class="jt-bundle-actions"><a class="jt-btn primary" href="merch.html" data-track="storefront_merchandise" data-placement="home_merchandise">Browse JayTree Merchandise</a></div></div></section>
 <section class="jt-case-feature" id="challenge"><div class="jt-wrap"><span class="jt-overline">Mystery Challenge · Case 001</span><h2>Can you solve the case?</h2><div class="jt-actions"><a class="jt-btn secondary" href="experiences-v2.html">Explore the mysteries</a><a class="jt-text-link" href="https://www.youtube.com/watch?v=643W5-_bLPA">Watch the case →</a></div></div></section>'''+newsletter())
+
+
+def short_mysteries(short_data):
+    channel_url = e(short_data["channel_url"])
+    sub_url = e(short_data["subscribe_url"])
+    handle = e(short_data["channel_handle"])
+    shows = short_data["shows"]
+    live_show = next(s for s in shows if s["status"] == "streaming")
+    upcoming = [s for s in shows if s["status"] != "streaming"]
+    live_eps = live_show.get("episodes", [])
+    planned = int(live_show.get("planned_episodes", 20))
+    latest_ep = live_eps[-1] if live_eps else None
+
+    ep_cards = []
+    for ep in live_eps:
+        num = int(ep["number"])
+        img_src = ep.get("cover") or f"https://i.ytimg.com/vi/{ep['video_id']}/hqdefault.jpg"
+        ep_label = f"Season 1 · Episode {num}" + (f" · {ep['episode_name']}" if ep.get("episode_name") else "")
+        ep_cards.append(f'''<article class="jt-ep-card" data-episode="{num}" data-video-id="{e(ep['video_id'])}">
+<img src="{e(img_src)}" alt="{e(live_show['title'])} Season 1 Episode {num}: {e(ep['title'])}" width="540" height="960" loading="lazy" decoding="async">
+<header><small>{e(ep_label)}</small><h3>{e(ep['title'])}</h3></header>
+<p>{e(ep['hook'])}</p>
+<footer><a class="jt-btn youtube" href="{e(ep['url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_episode_click" data-book="{e(live_show['slug'])}" data-placement="watch_hub_s1e{num:02d}">Watch Ep {num} on YouTube</a></footer></article>''')
+
+    next_num = (int(latest_ep["number"]) + 1) if latest_ep else 1
+    next_copy = (
+        f"Episode {next_num} of {planned} is next — subscribe on YouTube so you don't miss the drop."
+        if next_num <= planned
+        else f"All {planned} Season 1 episodes are streaming now on YouTube."
+    )
+
+    upcoming_cards = []
+    for s in upcoming:
+        slug = e(s["slug"])
+        upcoming_cards.append(f'''<article class="jt-season-detail-card" id="{slug}" data-sm-upcoming="{slug}">
+<img src="{e(s['image'])}" alt="{e(s['image_alt'])}" width="424" height="424" loading="lazy" decoding="async">
+<div class="jt-season-detail-body">
+  <span class="jt-watch-badge realistic">{e(s['visual_badge'])}</span>
+  <h3>{e(s['title'])}</h3>
+  <div class="jt-season-specs">Season 1 · {int(s['planned_episodes'])} episodes · {e(s['episode_length'])} · {e(s['order_note'])}</div>
+  <p>{e(s['hook'])}</p>
+  <footer>
+    <a class="jt-btn youtube" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-sm-upcoming-cta="1" data-track="short_mysteries_youtube_subscribe" data-book="{slug}" data-placement="watch_hub_upcoming_{slug}">Subscribe for Episode 1</a>
+    <a class="jt-text-link" href="{e(s['book_page'])}">Explore the novel →</a>
+  </footer>
+</div></article>''')
+
+    latest_link_html = (
+        f'<a class="jt-text-link" href="{e(latest_ep["url"])}" target="_blank" rel="noopener noreferrer" data-sm-latest-link="{e(live_show["slug"])}" data-track="short_mysteries_episode_click" data-book="{e(live_show["slug"])}" data-placement="watch_hub_latest">Watch Latest (Ep {int(latest_ep["number"])}: {e(latest_ep["title"])}) →</a>'
+        if latest_ep else ""
+    )
+
+    return body(
+        "watch",
+        "Short Mysteries on YouTube | Seasons & Episodes",
+        "Watch The Hollow Bell Season 1 short mystery series on YouTube (@JayTreeBooks) and preview four upcoming realistic live-action mystery seasons.",
+        f'''<section class="jt-subhero"><div class="jt-wrap">
+<span class="jt-overline">Watch on YouTube · {handle}</span>
+<h1>Serialized mysteries,<br><em>one episode at a time.</em></h1>
+<p>Binge bite-sized mystery seasons built for YouTube Shorts — starting with <strong>{e(live_show['title'])} Season 1</strong> (animated, streaming now) and followed by four standalone seasons filmed in a <strong>realistic live-action visual style</strong>.</p>
+<div class="jt-actions">
+  <a class="jt-btn youtube" href="{e(live_show['playlist_url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_playlist" data-book="{e(live_show['slug'])}" data-placement="watch_hub_hero_playlist">Watch Season 1 Playlist on YouTube</a>
+  <a class="jt-btn primary" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_subscribe" data-placement="watch_hub_hero_subscribe">Subscribe to {handle}</a>
+  <a class="jt-btn secondary" href="#upcoming-seasons">Preview Realistic Seasons</a>
+</div></div></section>
+
+<section class="jt-section jt-dark" id="{e(live_show['slug'])}"><div class="jt-wrap">
+<div class="jt-shelf-heading">
+  <div>
+    <span class="jt-watch-badge live">{e(live_show['visual_badge'])}</span>
+    <h2>{e(live_show['title'])} · Season 1</h2>
+  </div>
+  {latest_link_html}
+</div>
+<p>{e(live_show['hook'])}</p>
+<div class="jt-watch-meta"><span data-sm-count="{e(live_show['slug'])}" data-sm-planned="{planned}">{len(live_eps)} of {planned} episodes live now</span><span>{e(live_show['visual_style'])}</span><span>{e(live_show['episode_length'])}</span><span>{e(live_show['cadence'])}</span></div>
+<div class="jt-actions">
+  <a class="jt-btn youtube" href="{e(live_show['playlist_url'])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_playlist" data-book="{e(live_show['slug'])}" data-placement="watch_hub_s1_playlist">Play Season 1 in Order on YouTube</a>
+  <a class="jt-btn secondary" href="{e(live_show['book_page'])}">Read the Novel: {e(live_show['title'])}</a>
+  <a class="jt-text-link" href="{e(live_show['separate_url'])}">Looking for the separate full-length animated mini-series? →</a>
+</div>
+<div class="jt-ep-grid" data-sm-episode-grid="{e(live_show['slug'])}">{"".join(ep_cards)}</div>
+<div class="jt-upcoming-tracker">
+  <div>
+    <span class="jt-overline">Season 1 · 20 Episodes Total</span>
+    <h3>More episodes drop every week on YouTube</h3>
+    <p data-sm-next="{e(live_show['slug'])}" data-sm-planned="{planned}">{e(next_copy)}</p>
+  </div>
+  <div class="jt-actions">
+    <a class="jt-btn youtube" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_subscribe" data-placement="watch_hub_tracker_subscribe">Subscribe on YouTube</a>
+    <a class="jt-btn secondary" href="{channel_url}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_channel" data-placement="watch_hub_tracker_channel">Visit {handle}</a>
+  </div>
+</div>
+</div></section>
+
+<section class="jt-section" id="upcoming-seasons"><div class="jt-wrap">
+<span class="jt-overline">Upcoming Seasons · Live-Action Realistic Visual Style</span>
+<h2>Four realistic mystery seasons coming next.</h2>
+<p>Every upcoming season moves from animation to a <strong>photorealistic live-action look</strong> — 12 standalone episodes per novel (2–3 minutes each), premiering directly on <a class="jt-text-link" href="{channel_url}" target="_blank" rel="noopener noreferrer">{handle}</a>. Release dates are announced on YouTube first.</p>
+<div class="jt-season-detail-grid">{"".join(upcoming_cards)}</div>
+<p class="jt-disclosure-note">Stories by JayTree Books. Episodes are created with AI video tools and AI-generated voices. Visual previews show early realistic look concepts for upcoming seasons; no release dates are implied. <em>The Hollow Bell</em> vertical short mystery series is separate from the <a class="jt-text-link" href="animated-series.html">full-length animated mini-series</a>.</p>
+</div></section>''' + newsletter()
+    )
 
 
 def series():
@@ -165,9 +346,9 @@ def series():
 
 def news():
     arts=[
+      ("short-mysteries.html","images/short-mysteries/the-absconding-realistic.webp","Now on YouTube","Short Mysteries — Season 1 & realistic upcoming seasons","Watch The Hollow Bell Season 1 now and preview four realistic live-action seasons coming to @JayTreeBooks."),
       ("upcoming-books.html","images/upcoming/where-mercy-stood-1600.webp","Manuscript updates","Three upcoming novels","Discover the next stories taking shape."),
-      ("animated-series.html","images/optimized/hollow-bell-series-trailer.webp","On screen","The Hollow Bell animated mini-series","Watch the official trailer and meet the characters of Millbrook Falls."),
-      ("reading-guides.html","images/optimized/reading-guides-desk.webp","Reader notes","Mystery reading guides","Reading guides for cold cases, unreliable memories and psychological suspense."),
+      ("animated-series.html","images/optimized/hollow-bell-series-trailer.webp","Full-length adaptation","The Hollow Bell animated mini-series","Watch the official trailer for the separate full-length animated mini-series."),
     ]
     tiles="".join(media_card(*p) for p in arts)
     return body("news","News & Upcoming Mysteries","Follow upcoming JayTree novels, cinematic trailers and mystery-reader updates.",
@@ -217,7 +398,7 @@ def experiences():
 <div class="jt-actions"><a class="jt-btn primary" href="https://www.youtube.com/watch?v=643W5-_bLPA" target="_blank" rel="noopener noreferrer">Watch full case</a>
 <a class="jt-btn secondary" href="https://www.youtube.com/watch?v=R-5cB9FaVOA" target="_blank" rel="noopener noreferrer">Watch the reveal</a></div></div></section>
 <section class="jt-section jt-dark"><div class="jt-wrap"><span class="jt-overline">Watch more</span><h2>Choose another mystery.</h2>
-<div class="jt-media-grid">'''+media_card("animated-series.html","images/optimized/hollow-bell-series-trailer.webp","Cinematic storytelling","Animated mini-series","Explore the developing Hollow Bell screen experience.")+media_card("upcoming-books.html#cinematic-teaser","images/upcoming/where-mercy-stood-1600.webp","Next in the universe","Upcoming novels teaser","A 27-second glimpse of the next JayTree mysteries.")+media_card("reading-guides.html","images/optimized/reading-guides-desk.webp","Read deeper","Reader guides","Explore how each story builds its own mystery mechanism.")+'''</div></div></section>'''+newsletter())
+<div class="jt-media-grid">'''+media_card("short-mysteries.html","images/short-mysteries/the-correction-realistic.webp","YouTube Shorts Series","Short Mysteries","Watch The Hollow Bell Season 1 now and preview four realistic upcoming seasons.")+media_card("animated-series.html","images/optimized/hollow-bell-series-trailer.webp","Full-length adaptation","Animated mini-series","Explore the separate full-length Hollow Bell animated series.")+media_card("upcoming-books.html#cinematic-teaser","images/upcoming/where-mercy-stood-1600.webp","Next in the universe","Upcoming novels teaser","A 27-second glimpse of the next JayTree mysteries.")+'''</div></div></section>'''+newsletter())
 
 def ensure_buy_panel(source,book,path):
     if book and 'jt-detail-buy' not in source:
@@ -265,11 +446,63 @@ def remove_duplicate_legacy_header(source):
     return source
 
 
-def customize(path,root="",page="",book=None):
+def ensure_short_mystery_callout(source, book, short_data):
+    """Add or refresh the Short Mysteries YouTube callout on each novel page."""
+    if not book or book.get("edition") == "Novella" or not short_data:
+        return source
+    shows_by_slug = {s["slug"]: s for s in short_data.get("shows", [])}
+    show = shows_by_slug.get(book["slug"])
+    if not show:
+        return source
+    start = "<!-- JAYTREE_SHORT_MYSTERY_CALLOUT_START -->"
+    end = "<!-- JAYTREE_SHORT_MYSTERY_CALLOUT_END -->"
+    sub_url = e(short_data["subscribe_url"])
+    slug = e(show["slug"])
+    if show["status"] == "streaming":
+        eps = show.get("episodes", [])
+        thumb = "../" + e(eps[0]["cover"]) if eps and eps[0].get("cover") else ""
+        img_tag = f'<img src="{thumb}" alt="{e(show["title"])} Season 1 Episode 1 cover" width="96" height="170" loading="lazy" decoding="async">' if thumb else ""
+        block = (
+            f'{start}\n'
+            f'<aside class="jt-book-watch-callout has-thumb is-vertical" id="short-mystery-callout" aria-label="Watch {e(show["title"])} Short Mystery Season 1 on YouTube">'
+            f'{img_tag}'
+            f'<div><span class="jt-watch-badge live">{e(show["visual_badge"])}</span>'
+            f'<h2>Watch {e(show["title"])} Season 1 on YouTube</h2>'
+            f'<p>{len(eps)} of {int(show["planned_episodes"])} one-minute vertical episodes are streaming now on <strong>{e(short_data["channel_handle"])}</strong> (separate from the full-length animated mini-series). {e(show["cadence"])}.</p>'
+            f'<div class="jt-actions">'
+            f'<a class="jt-btn youtube" href="{e(show["playlist_url"])}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_playlist" data-book="{slug}" data-placement="book_page_playlist">Watch Season 1 on YouTube</a>'
+            f'<a class="jt-btn primary" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_subscribe" data-book="{slug}" data-placement="book_page_subscribe">Subscribe on YouTube</a>'
+            f'<a class="jt-btn secondary" href="../short-mysteries.html#{slug}" data-track="short_mysteries_hub" data-book="{slug}" data-placement="book_page_guide">Episode Guide</a>'
+            f'</div></div></aside>\n{end}'
+        )
+    else:
+        thumb = "../" + e(show["image"])
+        block = (
+            f'{start}\n'
+            f'<aside class="jt-book-watch-callout has-thumb" id="short-mystery-callout" aria-label="{e(show["title"])} upcoming realistic YouTube series">'
+            f'<img src="{thumb}" alt="{e(show["image_alt"])}" width="112" height="112" loading="lazy" decoding="async">'
+            f'<div><span class="jt-watch-badge realistic">{e(show["visual_badge"])}</span>'
+            f'<h2>{e(show["title"])} is coming to YouTube in a realistic live-action style</h2>'
+            f'<p>Season 1 ({int(show["planned_episodes"])} episodes, {e(show["episode_length"])}) is planned for <strong>{e(short_data["channel_handle"])}</strong> after <em>The Hollow Bell</em> Season 1 wraps. Subscribe now so you don\'t miss Episode 1.</p>'
+            f'<div class="jt-actions">'
+            f'<a class="jt-btn youtube" href="{sub_url}" target="_blank" rel="noopener noreferrer" data-track="short_mysteries_youtube_subscribe" data-book="{slug}" data-placement="book_page_subscribe">Subscribe on YouTube</a>'
+            f'<a class="jt-btn secondary" href="../short-mysteries.html#{slug}" data-track="short_mysteries_hub" data-book="{slug}" data-placement="book_page_guide">Preview All Seasons</a>'
+            f'</div></div></aside>\n{end}'
+        )
+    if start in source and end in source:
+        return re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _: block, source, count=1, flags=re.S)
+    marker = re.search(r'<aside[^>]*class="jt-detail-buy"[^>]*>.*?</aside>', source, flags=re.S)
+    if marker:
+        return source[:marker.end()] + "\n" + block + source[marker.end():]
+    return source
+
+
+def customize(path,root="",page="",book=None,short_data=None):
     source=path.read_text(encoding="utf-8")
     if 'jt-cinematic jt-modernized' in source:
         source = re.sub(r'<header class="jt-header">.*?</header>', lambda m: header(page,root), source, count=1, flags=re.S)
-        return remove_duplicate_legacy_header(ensure_buy_panel(source,book,path))
+        source = remove_duplicate_legacy_header(ensure_buy_panel(source,book,path))
+        return ensure_short_mystery_callout(source, book, short_data)
     # Preserve canonical URLs, structured data, existing main/story sections,
     # action hooks, lazy video playback, PWA, Kit and GA4.
     style=f'<link rel="stylesheet" href="{root}cinematic-site-v2.css">\n'
@@ -284,7 +517,8 @@ def customize(path,root="",page="",book=None):
     if '</body>' not in source:raise ValueError(str(path)+" missing end body")
     source=source.replace('</body>',script+'</body>',1)
     source=ensure_buy_panel(source,book,path)
-    return remove_duplicate_legacy_header(source)
+    source=remove_duplicate_legacy_header(source)
+    return ensure_short_mystery_callout(source, book, short_data)
 
 
 def modernize_catalog(page, key):
@@ -311,8 +545,10 @@ def main():
     action.add_argument("--check",action="store_true")
     args=parser.parse_args()
     catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
+    short_data=load_short_mysteries()
     pages={
-      "home-v2.html":home(catalog),
+      "home-v2.html":home(catalog, short_data),
+      "short-mysteries.html":short_mysteries(short_data),
       "series-v2.html":series(),
       "news-v2.html":news(),
       "experiences-v2.html":experiences()
@@ -320,6 +556,9 @@ def main():
     # The catalog cards remain generated by build_storefront_catalog.py.
     for page,key in (("books.html","books"),("samples.html","samples"),("audiobooks.html","audio")):
         pages[page]=modernize_catalog(page,key)
+    # Keep merch.html shared header in sync without touching its generated catalog.
+    if (ROOT/"merch.html").exists():
+        pages["merch.html"]=modernize_catalog("merch.html","merch")
     # Preserve complete listening player scripts and chapter text; add only common chrome.
     for folder,pattern in (("audio","book-*-sample.html"),("chapters","book-*-first-chapter.html")):
         for f in sorted((ROOT/folder).glob(pattern)):
@@ -331,7 +570,7 @@ def main():
     for b in catalog["books"]:
         f=ROOT/b["book_page"]
         if f.exists() and b["book_status"]=="published":
-            pages[b["book_page"]]=customize(f,root="../",book=b)
+            pages[b["book_page"]]=customize(f,root="../",book=b,short_data=short_data)
     from apply_social_previews import apply_to_markup
     changed=[]
     for path,html_doc in pages.items():
