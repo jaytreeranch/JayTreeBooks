@@ -6,10 +6,39 @@
   const snapshotStores = new Set([store, 'https://jaytree-marketplace-shop.fourthwall.com']);
   const groups = {'Apparel':['T-shirt','Hoodie'],'Coffee mugs':['Mug'],'Collectible stickers':['Sticker'],'Notebooks & totes':['Notebook','Tote']};
   const kinds = Object.values(groups).flat();
+  const rate = new URLSearchParams(location.search).get('vault');
+  const vault = ['10','15','20'].includes(rate);
+  const eligible = new Set([
+    "second-draft-literary-writers-notebook",
+    "read-between-the-clues-literary-book-tote",
+    "the-hollow-bell-millbrook-falls-t-shirt",
+    "jaytree-universe-literary-crest-hoodie",
+    "millbrook-falls-literary-coffee-mug",
+    "the-hollow-bell-literary-coffee-mug",
+    "second-draft-literary-coffee-mug",
+    "jaytree-universe-literary-coffee-mug",
+    "read-between-the-clues-literary-coffee-mug",
+    "second-draft-collectible-vinyl-sticker",
+    "read-between-the-clues-collectible-vinyl-sticker",
+    "jaytree-universe-collectible-vinyl-sticker",
+    "millbrook-falls-collectible-vinyl-sticker",
+    "the-hollow-bell-collectible-vinyl-sticker"
+]);
+  if (vault) {
+    if (rate !== '10') eligible.delete('jaytree-universe-literary-crest-hoodie');
+    const note = document.createElement('p');
+    note.textContent = 'Mystery Vault | Copy your winning code and enter it at checkout for ' + rate + '% off the items shown. Shipping is extra. ';
+    const reset = document.createElement('a');
+    reset.href = '/merch.html';
+    reset.textContent = 'Show all merchandise';
+    note.append(reset);
+    document.querySelector('#merch-result').before(note);
+  }
   function filter() {
     let count = 0;
     for (const card of document.querySelectorAll('.merch-card')) {
-      card.hidden = Boolean((design.value && card.dataset.design !== design.value) || (kind.value && card.dataset.kind !== kind.value));
+      const slug = card.querySelector('a[href*="/products/"]')?.getAttribute('href').split('/products/')[1]?.split(/[?#]/)[0];
+      card.hidden = Boolean((vault && !eligible.has(slug)) || (design.value && card.dataset.design !== design.value) || (kind.value && card.dataset.kind !== kind.value));
       if (!card.hidden) count++;
     }
     for (const section of document.querySelectorAll('section[aria-label]')) {

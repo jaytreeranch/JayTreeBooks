@@ -62,7 +62,7 @@
     const close=make("button","Close");
     close.type="button";
     close.onclick=()=>dialog.close();
-    dialog.append(title,dial,make("p","Join JayTree Case Files for The Last Checkout. Win a discount on any of our six individual audiobooks or a free copy of Second Draft."),
+    dialog.append(title,dial,make("p","Join JayTree Case Files for The Last Checkout. Win a discount on any of our six individual audiobooks or a free copy of Second Draft. Codes for 10%, 15% and 20% also work on eligible merchandise."),
       make("small","Prize odds: 10% off (59%), 15% (20%), 20% (12%), 25% (7%), free (2%)."),
       go,rules,make("small","Worldwide, 18+ where permitted. Enter your email to get started. One entry per eligible subscriber. No purchase required."),close);
     const open=make("button",audio?"Spin to Win · Audiobooks":"Mystery Vault");
@@ -91,7 +91,7 @@
     };
     open.onclick=()=>show(false);
     window.addEventListener("pageshow",async e=>{if(e.persisted&&!await available())retire()});
-    setTimeout(()=>show(true),5000);
+    if (!(location.pathname.endsWith('/merch.html') && ['10','15','20'].includes(new URLSearchParams(location.search).get('vault')))) setTimeout(()=>show(true),5000);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});
   else mount();
