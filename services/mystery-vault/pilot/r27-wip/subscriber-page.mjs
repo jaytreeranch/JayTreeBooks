@@ -84,6 +84,16 @@ client=replace(client,/detail.textContent='Your reward is recorded[^;]+;/,`detai
   buy.rel='noreferrer';
   buy.textContent='Choose your audiobook';
   panel.append(code,copy,buy);
+  if(['JTBOOK10','JTBOOK15','JTBOOK20'].includes(l.code)){
+   const rate=l.code.slice(6);
+   const info=document.createElement('p');
+   info.textContent='Same code for '+rate+'% off '+(rate==='10'?'all 14 Vault items':'Vault items except hoodies')+'. Shipping is extra.';
+   const merch=document.createElement('a');
+   merch.href='https://www.jaytreebooks.com/merch.html?vault='+rate;
+   merch.rel='noreferrer';
+   merch.textContent='Shop eligible merchandise';
+   panel.append(info,merch);
+  }
   reveal.after(panel);
   panel.scrollIntoView({block:'nearest'});
  }`);

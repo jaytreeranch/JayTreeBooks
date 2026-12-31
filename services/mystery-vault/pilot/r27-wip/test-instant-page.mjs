@@ -44,6 +44,10 @@ for(const outcome of ['ten','fifteen','twenty','twentyfive','audiobook','claim']
  writeFileSync(file,html.replace('<script src="mystery-vault.js" defer></script>',()=>'<script>'+mock+'</script><script>'+instantClient+'</script><script>'+run+'</script>'));
  const url=pathToFileURL(file).href+(outcome==='claim'?'#claim='+'a'.repeat(64):'');
  const out=execFileSync(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--no-first-run','--disable-background-networking','--user-data-dir='+join(dir,'profile'),'--virtual-time-budget=2000','--dump-dom',url],{encoding:'utf8',timeout:15000,stdio:['ignore','pipe','ignore']});
+ const pct={ten:10,fifteen:15,twenty:20}[outcome];
+ const links=out.match(/<a [^>]*href="https:\/\/www\.jaytreebooks\.com\/merch\.html\?vault=\d+"[^>]*>/g)||[];
+ assert.equal(links.length,pct?1:0);
+ if(pct)assert.ok(links[0].includes('vault='+pct+'"'));
  assert.ok(out.includes('data-pass="yes"'),out.match(/<body[^>]*>/)?.[0]+' '+out.match(/id="serviceStatus"[^>]*>[^<]+/)?.[0]);
  }finally{rmSync(dir,{recursive:true,force:true,maxRetries:5})}
  });
