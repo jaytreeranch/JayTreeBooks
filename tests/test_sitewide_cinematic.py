@@ -46,7 +46,7 @@ class SitewideTests(unittest.TestCase):
                 self.assertIn(book['amazon_url'],page)
                 self.assertIn(book['payhip_url'],page)
                 self.assertIn('jt-detail-buy',page)
-                self.assertIn('other narrators coming soon',page.lower())
+                self.assertIn('grant orlin coming soon',page.lower())
                 self.assertIn(book['sample_page'],page)
                 if book['edition'] != 'Novella': self.assertIn('id="read-next"',page)
     def test_legacy_critical_content_preserved(self):

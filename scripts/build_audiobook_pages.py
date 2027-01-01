@@ -3,7 +3,7 @@ import json
 
 ROOT=Path(__file__).resolve().parents[1]
 # Guard the live $1.99 release against the legacy four-narrator page generator.
-if (ROOT / "audio" / "book-1-sample.html").is_file() and "Buy Vivian Audiobook" in (ROOT / "audio" / "book-1-sample.html").read_text(encoding="utf-8"):
+if (ROOT / "audio").is_dir():
     print("Preserving certified Vivian release pages; retired generator skipped.")
     raise SystemExit(0)
 books=[

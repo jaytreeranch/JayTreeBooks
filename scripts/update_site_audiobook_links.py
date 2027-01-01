@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 index=ROOT/"index.html"
 text=index.read_text(encoding="utf-8")
 text=text.replace('<div class="eyebrow">Listen to the Stories</div>\n\t\t\t\t\t\t<h2>Hear the mystery.</h2>','<div class="eyebrow">Choose Your Narrator</div>\n\t\t\t\t\t\t<h2>Hear Chapter One your way.</h2>')
-text=text.replace('<p>Hear a sample or watch a chapter reading. Full audiobook editions are coming soon.</p>','<p>Compare four Classic narrators for every title. Each preview includes opening credits, Chapter One, and closing credits. The JayTree Immersive Experience is coming soon.</p>')
+text=text.replace('<p>Hear a sample or watch a chapter reading. Full audiobook editions are coming soon.</p>','<p>Hear Vivian Arlow and Grant Orlin on the five novels. Vivian is available now. Grant is coming soon. The JayTree Immersive Experience is coming soon.</p>')
 index.write_text(text,encoding="utf-8")
 
 app=ROOT/"app.js"

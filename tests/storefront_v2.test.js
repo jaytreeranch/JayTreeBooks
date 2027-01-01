@@ -46,10 +46,10 @@ test('all six Vivian offers are purchasable, separate, and edition-specific on t
     assert.match(page, new RegExp(`href="https://payhip\\.com/b/${sku}"[^>]*data-track="audiobook_payhip" data-book="${slug}"`));
     assert.ok(page.includes(`href="${sample}"`), `missing ${slug} sample`);
   }
-  assert.match(page, /Alternative narrator editions coming soon/);
+  assert.match(page, /Grant Orlin coming soon/);
   assert.match(page, /id="sf-cine-featured-cover"/);
   assert.match(page, /id="sf-cine-featured-buy"/);
-  assert.match(page, /Vivian is the only complete narrator edition on sale/);
+  assert.match(page, /Vivian Arlow narrates all six audiobooks available now/);
   assert.match(page, /MP3 \+ chaptered M4B/);
   assert.match(page, /Six complete audiobooks[^<]*available now/);
 });
@@ -71,7 +71,7 @@ test('six samples resolve to existing audio preview HTML routes; novella is sepa
     assert.ok(page.includes(`href="${sample}"`), slug);
   }
   assert.match(page, /Vivian's six complete audiobooks are available for purchase now/);
-  assert.match(page, /full-length narrations are coming soon/);
+  assert.match(page, /Grant Orlin's edition is coming soon/);
 });
 
 test('shortened homepage sends visitors to books, audiobooks, or samples immediately', () => {
@@ -81,7 +81,7 @@ test('shortened homepage sends visitors to books, audiobooks, or samples immedia
   assert.match(page, /href="samples.html"/);
   assert.match(page, /Explore Free Samples/);
   assert.match(page, /Six complete Vivian audiobooks/);
-  assert.match(html('audiobooks.html'), /Alternative narrator editions coming soon/);
+  assert.match(html('audiobooks.html'), /Grant Orlin coming soon/);
 });
 
 test('all new pages use real book covers and avoid invented mockup image assets', () => {

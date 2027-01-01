@@ -1,3 +1,6 @@
+## 2027-01-01 | Audiobook previews | feat/audiobook-voices-20270101 from 168a1b6
+Five novels feature Vivian Arlow and Grant Orlin. Novella has a Vivian sample only. Removed ten retired preview files and associated metadata. Vivian sales unchanged. Grant and premium immersive editions coming soon. Local checks passed for 120 Python tests, 83 Node tests, generated pages and Chrome playback at 390 and 1366 px. Verify Pages after merge. Revert this change to restore previous samples. Keep checkout Vivian-only until Grant launch approval.
+
 ## 2026-12-31 Vault merchandise | JayTreeBooks GE78 feat/vault-merch-20261231 from f4396f07a83fe10a2b429210db6ade123d3bfa57
 Owner approved eligible percentage discounts. R49 staged a62997f3-e94b-4ec5-bc2e-3f1514468065, bindings verified. Chrome fixture and Node tests 39 pass, one optional bundle skip. Static Chrome product counts 14/13/13 and 9 merch tests passed. No price, free prize, email or ledger changes. Next verify Pages, scoped promotions and live JS. Rollback revert site changes, restore b7de1ee1-80e6-4266-879d-215c19751f89 and deactivate only the new promotions. See LAN release log for verified SHAs.
 ## 2026-12-30 | Weekly homepage novel

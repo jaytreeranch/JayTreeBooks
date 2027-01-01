@@ -37,6 +37,9 @@ def run(site,manifest,staging):
   shutil.copy2(source,target)
   assert sha(target)==expected
   print("AUDIO_PASS",slug,target.stat().st_size,expected)
+ if "Hear both narrators" in (site/"audio"/"book-1-sample.html").read_text(encoding="utf-8"):
+  print("Preserving current two-narrator markup")
+  return
  for source,target,expected,slug,ix in jobs:
   if ix==6:continue
   page=site/"audio"/f"book-{ix}-sample.html"

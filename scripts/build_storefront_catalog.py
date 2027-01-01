@@ -160,7 +160,8 @@ def sample_card(book):
     title = e(book["title"]) + ((" (" + kind + ")") if book["edition"] != "Novel" else "")
     actions = []
     if book.get("sample_page"):
-        actions.append(f'<a class="sf-btn sf-btn-gold" href="{e(book["sample_page"])}" data-track="audio_preview" data-book="{slug}" data-placement="samples_page">Hear narrator previews</a>')
+        sample_label = "Hear Vivian's preview" if slug == "the-hollow-bell-novella" else "Hear narrator previews"
+        actions.append(f'<a class="sf-btn sf-btn-gold" href="{e(book["sample_page"])}" data-track="audio_preview" data-book="{slug}" data-placement="samples_page">{sample_label}</a>')
     if book.get("chapter_page"):
         actions.append(f'<a class="sf-btn sf-btn-outline" href="{e(book["chapter_page"])}" data-track="chapter" data-book="{slug}" data-placement="samples_page">Read Chapter One</a>')
     if not actions:
