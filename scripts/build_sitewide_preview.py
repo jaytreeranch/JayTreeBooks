@@ -522,7 +522,7 @@ def ensure_buy_panel(source,book,path):
         if book.get("audiobook_status") == "available":
             actions.insert(0,'<a class="jt-btn primary" href="'+e(book["payhip_url"])+'" target="_blank" rel="noopener noreferrer" data-track="audiobook_payhip" data-book="'+slug+'">Buy Vivian Audiobook · $'+e(book["audiobook_price_usd"])+'</a>')
         label=e(book["title"])+(" (Novella)" if book["edition"]=="Novella" else "")
-        strip='<aside class="jt-detail-buy" aria-label="Choose format for '+label+'"><p>Choose your edition · Vivian audiobook available now; other narrators coming soon.</p><div class="jt-actions">'+''.join(actions)+'</div></aside>'
+        strip='<aside class="jt-detail-buy" aria-label="Choose format for '+label+'"><p>Choose your edition · Vivian audiobook available now; Grant Orlin coming soon.</p><div class="jt-actions">'+''.join(actions)+'</div></aside>'
         m=re.search(r'<section class="book-hero[^"]*".*?</section>',source,flags=re.S)
         if not m:
             raise ValueError(str(path)+" missing existing book hero")

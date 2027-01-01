@@ -18,14 +18,21 @@ for (const [slug, number, payhip] of books) {
     assert.equal((html.match(/data-track="audiobook_payhip"/g) || []).length, 2);
     assert.equal((html.match(new RegExp(payhip, 'g')) || []).length, 2);
     assert.match(html, /complete audiobook is available now in Vivian Arlow's voice/i);
-    assert.match(html, /Alternative full-length narrator editions are coming soon/);
-    assert.equal((html.match(/Alternative full-length narration coming soon/g) || []).length, 3, 'only the three alternative narrators should have coming-soon badges');
+    assert.match(html, /Grant Orlin's edition is coming soon/);
+    assert.equal((html.match(/Full edition coming soon/g) || []).length, 1, 'only Grant should have coming-soon badges');
     assert.match(html, /MP3 and chaptered M4B/);
     assert.doesNotMatch(html, /Audiobook editions are in production/);
     assert.doesNotMatch(html, /before the full Classic and Immersive editions are released/);
     assert.doesNotMatch(html, /document.querySelectorAll\('\[data-track\]'\).forEach/);
     assert.match(html, /audiobook-experience.js/);
     assert.match(html, /Immersive Experience/);
+    assert.deepEqual([...html.matchAll(/data-narrator="([^"]+)"/g)].map(m => m[1]), ['Vivian Arlow', 'Grant Orlin']);
+    assert.doesNotMatch(html, /Helena|Edwin|four preview/i);
+    for (const voice of ['vivian-arlow', 'grant-orlin']) {
+      const src = 'narrator-previews/' + slug + '/' + voice + '.mp3';
+      assert.ok(html.includes('src="' + src));
+      assert.ok(fs.statSync(path.join(__dirname, '..', 'audio', src)).size > 100000);
+    }
   });
 }
 

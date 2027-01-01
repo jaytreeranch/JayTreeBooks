@@ -1,6 +1,6 @@
 const JT = window.JT;
 
-// Six distinct Vivian audiobook editions are cleared and currently live at $1.99. Only the additional narrator editions are upcoming.
+// Six distinct Vivian audiobook editions are cleared and currently live at $1.99. Grant Orlin is coming soon.
 const JT_AUDIOBOOK_PAYHIP = Object.freeze({
   "the-absconding": "https://payhip.com/b/q3GfL",
   "the-hollow-year": "https://payhip.com/b/Zf7tv",
@@ -21,7 +21,7 @@ function audiobookDirectCallout(book) {
   if (url) return `<div class="ku-callout" aria-label="Buy full audiobook directly from JayTree Books">
     <div><span class="ku-kicker">Direct from JayTree Books</span>
     <strong>Vivian Audiobook — Limited-Time $1.99</strong>
-    <small>Instant MP3 and chaptered M4B downloads. Vivian is available now; alternative full-length narrators are coming soon. Narrated by a digitally generated JayTree Books voice.</small></div>
+    <small>Instant MP3 and chaptered M4B downloads. Vivian is available now; Grant Orlin's edition is coming soon. Narrated by a digitally generated JayTree Books voice.</small></div>
     <a class="cta solid ku-button" href="${url}" target="_blank" rel="noopener noreferrer" data-track="audiobook_payhip" data-book="${book.slug}">Buy Audiobook — $1.99</a>
   </div>`;
   // Future catalog entries must never appear as an announced audiobook release.
@@ -107,16 +107,16 @@ function bookCard(b) {
 function audioCard(b) {
   if (b.format === "novella") return `<article class="audio-card">
     <div class="audio-icon">◉</div><div class="format">Vivian Novella Audiobook</div><h3>${b.title} (Novella)</h3>
-    <p>Complete Vivian-narrated novella available now with MP3 and chaptered M4B downloads for $1.99. Alternative narrators are coming soon.</p>
+    <p>Complete Vivian-narrated novella available now with MP3 and chaptered M4B downloads for $1.99. Grant Orlin's edition is coming soon.</p>
     <div class="card-actions"><a class="read-sample" href="books/${b.slug}.html" data-track="book_page" data-book="${b.slug}">Explore Novella</a>
       ${audiobookPurchaseButton(b)} <a class="read-sample" href="${b.audio}" data-track="audio_preview" data-book="${b.slug}">Listen to Vivian Preview</a></div>
   </article>`;
   return `<article class="audio-card">
-    <div class="audio-icon">◉</div><div class="format">Vivian Audiobook Available Now</div><h3>${b.title}</h3><p>${b.description} Complete Vivian edition $1.99; other full-length narrator editions coming soon.</p>
+    <div class="audio-icon">◉</div><div class="format">Vivian Audiobook Available Now</div><h3>${b.title}</h3><p>${b.description} Complete Vivian edition $1.99; Grant Orlin coming soon.</p>
     <div class="card-actions">
       ${audiobookPurchaseButton(b)}
-      <a class="read-sample" href="${b.audio}" data-track="audio_preview" data-book="${b.slug}">Vivian Preview &amp; Other Voice Demos</a>
-      <a class="audible" href="${b.audio}#immersive-title" data-track="book_audio" data-book="${b.slug}">Immersive Experience (In Development)</a>
+      <a class="read-sample" href="${b.audio}" data-track="audio_preview" data-book="${b.slug}">Preview Vivian &amp; Grant</a>
+      <a class="audible" href="${b.audio}#immersive-title" data-track="book_audio" data-book="${b.slug}">Premium Immersive Experience (Coming Soon)</a>
     </div>
   </article>`;
 }
@@ -337,7 +337,7 @@ async function renderBook() {
     ${shortSection}
     <section class="book-section" id="audiobook">
       <div class="eyebrow">Audiobook / Reading</div><h2>Listen to the story.</h2>
-      <p class="section-copy">The complete Vivian-narrated audiobook is available now. Alternative full-length narrator editions are coming soon.${b.audio ? " Preview available narrator voices below." : ""}${b.audiobookYoutubeUrl ? " Watch the YouTube chapter reading as well." : ""}</p>
+      <p class="section-copy">The complete Vivian-narrated audiobook is available now. Grant Orlin's edition is coming soon.${b.audio ? " Preview available narrator voices below." : ""}${b.audiobookYoutubeUrl ? " Watch the YouTube chapter reading as well." : ""}</p>
       ${audiobookVideo}
       <!-- JAYTREE_AUDIOBOOK_VIVIAN_ON_SALE -->
       ${audiobookDirectCallout(b)}

@@ -30,13 +30,13 @@ class VivianLiveSaleQC(unittest.TestCase):
  def test_alternates_not_sold_as_vivian(self):
   for num in range(1,6):
    t=(ROOT/"audio"/f"book-{num}-sample.html").read_text(encoding="utf-8")
-   self.assertIn("other voices",t.lower())
-   self.assertIn("demonstrations",t.lower())
+   self.assertIn("Grant Orlin",t)
+   self.assertIn("chapter one demo",t.lower())
  def test_novella_link_and_no_stale_generator(self):
   cfg=(ROOT/"config.js").read_text(encoding="utf-8")
   app=(ROOT/"app.js").read_text(encoding="utf-8")
   self.assertRegex(cfg,r'"slug": "the-hollow-bell-novella"[\s\S]*?"audio": "audio/book-6-sample.html"')
   self.assertIn("Listen to Vivian Preview",app)
-  self.assertIn('Vivian Preview &amp; Other Voice Demos',app)
+  self.assertIn('Preview Vivian &amp; Grant',app)
   self.assertIn("Preserving certified", (ROOT/"scripts"/"build_audiobook_pages.py").read_text(encoding="utf-8"))
 if __name__=="__main__":unittest.main()
